@@ -97,3 +97,30 @@ body{font-family:'DM Sans',Arial,sans-serif;background:var(--bg)}button{font-wei
 .path-detail .path-draft-status{margin:6px 0}
 @media(max-width:960px){.path-controls{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:550px){.path-overview{grid-template-columns:repeat(2,minmax(0,1fr))}.path-controls{grid-template-columns:1fr}.path-overview>div{padding:12px}}
+
+.path-overview{grid-template-columns:repeat(auto-fit,minmax(136px,1fr))}
+.path-learning-card .split{gap:10px;flex-wrap:wrap}
+.path-learning-card h3{margin:0}
+.path-flashcards{display:grid;gap:12px;margin:16px 0 0}
+.path-flashcard{background:#f5f8f3;border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.path-flashcard summary{color:var(--deep);font-size:16px}
+.path-flashcard p{margin:12px 0}
+.path-detail .path-flashcard label{padding:8px 0 0;border:0;font-size:14px;color:var(--muted)}
+.path-options{display:grid;gap:9px;margin:12px 0}
+.path-options button{text-align:left;white-space:normal;padding:12px 14px;border:1px solid var(--line)}
+.path-options button:disabled{opacity:1;cursor:default}
+.path-options button.path-correct{background:#ebf7df;color:#235228;border-color:#97c277}
+.path-options button.path-incorrect{background:#fff0ed;color:#992e26;border-color:#dfa79e}
+.path-explanation{background:#eef5e8;border:1px solid #c7d9bc;padding:14px;border-radius:10px;margin:12px 0;color:var(--deep)}
+.path-explanation p{margin:5px 0 0}
+.path-question{font-weight:700}
+.path-quiz-score{display:flex;align-items:center;gap:16px;padding:16px;background:#edf6e7;border-radius:12px;margin:14px 0}
+.path-quiz-score strong{font-size:32px;color:var(--deep);flex:none}
+.path-quiz-stat{font-size:14px;color:var(--muted)}
+.path-review{padding-left:20px}
+.path-review li{margin-bottom:14px}
+.path-learning-card details{margin:12px 0}
+.path-flashcard details{margin:0}
+.path-pro-project{border:1px solid #a2bd77;background:#fbfdf6}
+.path-pro-project h4{margin-top:18px}
+@media(max-width:550px){.path-overview{grid-template-columns:repeat(2,minmax(0,1fr))}.path-quiz-score{align-items:flex-start}}

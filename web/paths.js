@@ -58,6 +58,1298 @@ const careerPaths = [
  ["agri","Agriculture & rural development","Health & science","Agriculture & ICAR Jobs","Create a sample field-data log","Define fictional plot IDs and observation fields","Record sample dates and distinguish observations from estimates","Summarise missing data and questions for a specialist","How would you compare results from two plots?"]
 ].map(([id,name,group,job,project,...tasks])=>({id,name,group,job,project,question:tasks.pop(),tasks}))
 
+// Career-specific lessons and quizzes are available to everyone.
+const pathLessons = {
+ "office": {
+  "skills": [
+   [
+    "Data validation",
+    "Restrict dates and status values so records remain consistent."
+   ],
+   [
+    "Deduplication",
+    "Compare stable identifiers and supporting fields before merging records."
+   ],
+   [
+    "Handover",
+    "Summarise open items, next owners and deadlines in a shared register."
+   ]
+  ],
+  "question": "A contact sheet has the same name on two rows. What should you do?",
+  "options": [
+   "Compare identifiers and source records",
+   "Delete the newer row immediately",
+   "Merge both without checking"
+  ],
+  "feedback": "Names can be shared; verify the identity against reliable records first."
+ },
+ "service": {
+  "skills": [
+   [
+    "Active listening",
+    "Restate the issue in your own words before proposing a solution."
+   ],
+   [
+    "Escalation",
+    "Send unresolved cases to the responsible team with the relevant context."
+   ],
+   [
+    "Service level",
+    "A defined response or resolution target guides when to follow up."
+   ]
+  ],
+  "question": "A caller is angry about an unresolved ticket. What is your next step?",
+  "options": [
+   "Acknowledge the issue and check the ticket history",
+   "Promise compensation without authority",
+   "Transfer the caller without context"
+  ],
+  "feedback": "Acknowledgement and a complete case history reduce repeat work and unrealistic promises."
+ },
+ "retail": {
+  "skills": [
+   [
+    "Needs discovery",
+    "Ask what the customer intends to do, their budget and constraints."
+   ],
+   [
+    "Product comparison",
+    "Compare relevant features and total cost against the stated need."
+   ],
+   [
+    "Stock accuracy",
+    "Keep displayed availability aligned with recorded and counted inventory."
+   ]
+  ],
+  "question": "A cheaper product meets every stated customer need. What should you recommend?",
+  "options": [
+   "Explain both options and recommend the suitable one",
+   "Always sell the expensive item",
+   "Claim the cheaper item is unavailable"
+  ],
+  "feedback": "Transparent recommendations build trust and match actual requirements."
+ },
+ "hotel": {
+  "skills": [
+   [
+    "Reservation record",
+    "Capture dates, room type, guest preferences and confirmation reference."
+   ],
+   [
+    "Service recovery",
+    "Resolve a service failure through approved practical alternatives and follow-up."
+   ],
+   [
+    "Shift handover",
+    "Transfer outstanding guest needs and operational issues to the next team."
+   ]
+  ],
+  "question": "A guest's booking details differ from the front desk record. What should happen first?",
+  "options": [
+   "Verify the confirmation and reservation reference",
+   "Charge for a new room immediately",
+   "Assume the guest is mistaken"
+  ],
+  "feedback": "Review available records before offering an approved resolution."
+ },
+ "trade": {
+  "skills": [
+   [
+    "Tool register",
+    "Track tool identity, condition, checked-out owner and return date."
+   ],
+   [
+    "Work instruction",
+    "Follow the approved task sequence and required supervision for the workplace."
+   ],
+   [
+    "Defect report",
+    "Describe a defect, location and observed condition without guessing its cause."
+   ]
+  ],
+  "question": "An unfamiliar machine needs maintenance. How should a trainee respond?",
+  "options": [
+   "Stop and request guidance from authorised staff",
+   "Try random controls",
+   "Remove covers before asking"
+  ],
+  "feedback": "Workplace equipment requires appropriate training, authorisation and safe procedures."
+ },
+ "ops": {
+  "skills": [
+   [
+    "Stock balance",
+    "Opening units plus receipts minus issues gives the expected closing quantity."
+   ],
+   [
+    "Cycle count",
+    "Count selected stock periodically and compare it with inventory records."
+   ],
+   [
+    "Dispatch traceability",
+    "Link shipments to order and item IDs so discrepancies can be investigated."
+   ]
+  ],
+  "question": "Opening stock is 45, receipts 12 and issues 20. Expected stock?",
+  "options": [
+   "37",
+   "57",
+   "33"
+  ],
+  "feedback": "45 plus 12 minus 20 equals 37."
+ },
+ "apprentice": {
+  "skills": [
+   [
+    "Learning objective",
+    "Define one observable skill to practise under supervision."
+   ],
+   [
+    "Training log",
+    "Record assigned activities, feedback and evidence of progress."
+   ],
+   [
+    "Eligibility check",
+    "Compare training qualifications with the current official vacancy notice."
+   ]
+  ],
+  "question": "A vacancy asks for a qualification you do not hold. What should you do?",
+  "options": [
+   "Check official eligibility before applying",
+   "Invent a certificate",
+   "Assume every qualification is equivalent"
+  ],
+  "feedback": "Use published eligibility and ask the issuing authority about permitted equivalents."
+ },
+ "clinic": {
+  "skills": [
+   [
+    "Appointment scheduling",
+    "Allocate time slots with enough time and avoid conflicting bookings."
+   ],
+   [
+    "Confidentiality",
+    "Restrict personal records to authorised people and approved purposes."
+   ],
+   [
+    "Referral workflow",
+    "Record referral status and clarify the next administrative action."
+   ]
+  ],
+  "question": "Two appointments occupy the same slot. What should the receptionist do?",
+  "options": [
+   "Check availability and arrange an approved reschedule privately",
+   "Post both patient names publicly",
+   "Automatically delete one booking"
+  ],
+  "feedback": "Resolve conflicts through the approved scheduling process while respecting confidentiality."
+ },
+ "accounts": {
+  "skills": [
+   [
+    "Invoice",
+    "An itemised request for payment that records amounts and reference details."
+   ],
+   [
+    "Reconciliation",
+    "Match related financial records and identify unresolved differences."
+   ],
+   [
+    "Aging report",
+    "Group outstanding amounts by how long they have been unpaid."
+   ]
+  ],
+  "question": "An invoice is ₹8,000 and an identified receipt is ₹5,000. Outstanding amount?",
+  "options": [
+   "₹3,000",
+   "₹13,000",
+   "₹5,000"
+  ],
+  "feedback": "The matched receipt reduces the outstanding balance by ₹5,000."
+ },
+ "data": {
+  "skills": [
+   [
+    "Conversion rate",
+    "Orders divided by visits measures the proportion of visits resulting in orders."
+   ],
+   [
+    "Missing data",
+    "An unknown value must be distinguished from a measured zero."
+   ],
+   [
+    "Aggregation",
+    "Summarise records by a defined grouping while preserving relevant denominators."
+   ]
+  ],
+  "question": "40 orders from 800 visits equals what conversion rate?",
+  "options": [
+   "5%",
+   "20%",
+   "50%"
+  ],
+  "feedback": "40 divided by 800 is 0.05, or 5%."
+ },
+ "teach": {
+  "skills": [
+   [
+    "Learning outcome",
+    "Describe what a learner should be able to demonstrate after a lesson."
+   ],
+   [
+    "Formative assessment",
+    "Gather evidence during learning to identify misconceptions."
+   ],
+   [
+    "Scaffolding",
+    "Provide temporary support and reduce it as the learner gains independence."
+   ]
+  ],
+  "question": "Most learners repeat a mistake after a lesson. What next?",
+  "options": [
+   "Use a worked example and a fresh check for understanding",
+   "Repeat the grade aloud",
+   "Skip the topic without checking"
+  ],
+  "feedback": "Targeting the misunderstanding and checking transfer helps establish learning."
+ },
+ "growth": {
+  "skills": [
+   [
+    "Target audience",
+    "Specify the group whose need the campaign addresses."
+   ],
+   [
+    "Click-through rate",
+    "Clicks divided by impressions measures response to an ad."
+   ],
+   [
+    "Conversion tracking",
+    "Measure completion of a defined business action using an appropriate event."
+   ]
+  ],
+  "question": "An ad receives 300 clicks from 10,000 impressions. CTR?",
+  "options": [
+   "3%",
+   "30%",
+   "0.3%"
+  ],
+  "feedback": "300 divided by 10,000 equals 0.03."
+ },
+ "return": {
+  "skills": [
+   [
+    "Transferable skill",
+    "An ability developed in one context that can support a different role."
+   ],
+   [
+    "Work sample",
+    "A recent demonstration of ability that can be reviewed by an employer."
+   ],
+   [
+    "Skill gap",
+    "A requirement for a target role that you have not yet demonstrated."
+   ]
+  ],
+  "question": "You lack recent experience with a requested tool. What is the best preparation?",
+  "options": [
+   "Build a small current sample and explain what you learned",
+   "Invent a previous job",
+   "Hide all past experience"
+  ],
+  "feedback": "A recent sample demonstrates readiness honestly and gives interviewers something concrete."
+ },
+ "remote": {
+  "skills": [
+   [
+    "Asynchronous update",
+    "Communicate progress, decisions and blockers without requiring a live meeting."
+   ],
+   [
+    "Time zone",
+    "Specify a deadline with its zone so distributed teams interpret it consistently."
+   ],
+   [
+    "Documentation",
+    "Record decisions and handoffs in a shared place others can access."
+   ]
+  ],
+  "question": "A colleague starts work after you log off. What is most useful?",
+  "options": [
+   "A written handover with owner and deadline",
+   "A missed-call message only",
+   "An unexplained file attachment"
+  ],
+  "feedback": "A clear handover lets the colleague continue independently."
+ },
+ "solo": {
+  "skills": [
+   [
+    "Scope",
+    "Define deliverables, exclusions and expected acceptance criteria."
+   ],
+   [
+    "Milestone",
+    "A defined stage with an agreed result or checkpoint."
+   ],
+   [
+    "Change request",
+    "A documented request to modify agreed work, timeline or price."
+   ]
+  ],
+  "question": "A client requests extra work outside the agreement. Best response?",
+  "options": [
+   "Clarify scope and agree revised terms before proceeding",
+   "Do unlimited unpaid work",
+   "Deliver unrelated work"
+  ],
+  "feedback": "Written agreement on scope and revisions protects expectations on both sides."
+ },
+ "student": {
+  "skills": [
+   [
+    "Availability",
+    "Identify realistic hours around classes, travel and commitments."
+   ],
+   [
+    "Time blocking",
+    "Allocate specific windows for activities and leave room for breaks."
+   ],
+   [
+    "Reliability",
+    "Communicate constraints early and honour accepted commitments."
+   ]
+  ],
+  "question": "A shift overlaps a compulsory class. What should you do?",
+  "options": [
+   "Contact the manager early and offer alternatives",
+   "Skip the class without discussion",
+   "Ignore the assigned shift"
+  ],
+  "feedback": "Early communication allows the manager to plan coverage."
+ },
+ "frontend": {
+  "skills": [
+   [
+    "Semantic HTML",
+    "Use elements that describe structure and purpose to browsers and assistive technology."
+   ],
+   [
+    "Responsive design",
+    "Adapt layout to different screen sizes without losing content or controls."
+   ],
+   [
+    "Focus management",
+    "Keep keyboard focus visible and move it logically during interaction."
+   ]
+  ],
+  "question": "A form error uses only red colour. What improvement is most useful?",
+  "options": [
+   "Add a descriptive text error connected to the field",
+   "Use a brighter red alone",
+   "Hide the error until reload"
+  ],
+  "feedback": "Text and appropriate field association communicate the error beyond colour."
+ },
+ "backend": {
+  "skills": [
+   [
+    "Input validation",
+    "Check request data against constraints before processing it."
+   ],
+   [
+    "Authorisation",
+    "Determine whether an authenticated user may access a specific resource."
+   ],
+   [
+    "Idempotency",
+    "Ensure repeating an operation with the same key does not produce unintended duplicates."
+   ]
+  ],
+  "question": "A signed-in user requests another user's private task. What must the API check?",
+  "options": [
+   "Ownership or permission for that task",
+   "Only whether a token exists",
+   "Only whether the ID is numeric"
+  ],
+  "feedback": "Authentication alone does not grant access to another user's resource."
+ },
+ "mobile": {
+  "skills": [
+   [
+    "Local persistence",
+    "Keep necessary state on the device for interruption and offline use."
+   ],
+   [
+    "Synchronisation",
+    "Reconcile local and remote changes when connectivity returns."
+   ],
+   [
+    "Accessibility label",
+    "Provide a readable description for a control without meaningful visible text."
+   ]
+  ],
+  "question": "A user loses connection while editing a task. What is best?",
+  "options": [
+   "Preserve the edit and show its sync status",
+   "Discard the edit silently",
+   "Show a success message before saving"
+  ],
+  "feedback": "Retaining unsynced work and reporting status prevents misleading feedback."
+ },
+ "qa": {
+  "skills": [
+   [
+    "Test case",
+    "Document input, preconditions, steps and expected outcome."
+   ],
+   [
+    "Boundary value",
+    "A value at or just outside a permitted range tests edge behaviour."
+   ],
+   [
+    "Regression testing",
+    "Recheck existing functions after a change to catch unintended breakage."
+   ]
+  ],
+  "question": "A field accepts 1 to 10. Which set covers the boundaries?",
+  "options": [
+   "0, 1, 10, 11",
+   "4, 5, 6, 7",
+   "2, 3, 7, 8"
+  ],
+  "feedback": "Boundary tests exercise just outside and inside both limits."
+ },
+ "cloud": {
+  "skills": [
+   [
+    "Continuous integration",
+    "Automatically build and test code changes before integration."
+   ],
+   [
+    "Health check",
+    "Test a service signal that helps determine whether it can receive traffic."
+   ],
+   [
+    "Rollback",
+    "Restore a known good release when agreed failure conditions are met."
+   ]
+  ],
+  "question": "A new release fails its health check. What is the appropriate action?",
+  "options": [
+   "Pause or roll back according to the release procedure",
+   "Ignore the signal",
+   "Disable all monitoring permanently"
+  ],
+  "feedback": "Health checks guide safe rollout decisions and recovery."
+ },
+ "security": {
+  "skills": [
+   [
+    "Least privilege",
+    "Grant only the access necessary for a task."
+   ],
+   [
+    "Phishing",
+    "A deceptive message attempts to trick someone into disclosing data or taking unsafe action."
+   ],
+   [
+    "Incident response",
+    "Follow the authorised process to contain, report and investigate a suspected incident."
+   ]
+  ],
+  "question": "An unexpected message asks for a company password. What should you do?",
+  "options": [
+   "Report it and verify through an independent approved channel",
+   "Reply with credentials",
+   "Open links to see if they are real"
+  ],
+  "feedback": "Independent verification and approved reporting reduce exposure."
+ },
+ "ai": {
+  "skills": [
+   [
+    "Training set",
+    "Examples used to fit a model's parameters."
+   ],
+   [
+    "Validation set",
+    "Separate examples used to evaluate or tune model choices."
+   ],
+   [
+    "Recall",
+    "True positives divided by all actual positives measures how many positives were found."
+   ]
+  ],
+  "question": "A model finds 8 of 10 real positive examples. Recall?",
+  "options": [
+   "80%",
+   "20%",
+   "100%"
+  ],
+  "feedback": "Recall is 8 divided by 10, or 80%."
+ },
+ "ux": {
+  "skills": [
+   [
+    "User journey",
+    "Map the sequence of steps a user takes towards a goal."
+   ],
+   [
+    "Usability test",
+    "Observe people completing tasks with a prototype to discover friction."
+   ],
+   [
+    "Information hierarchy",
+    "Arrange content by importance so users know what to read and do first."
+   ]
+  ],
+  "question": "Users cannot find the primary action. What should you try?",
+  "options": [
+   "Test a clearer action label and placement",
+   "Add more equally prominent actions",
+   "Remove the action entirely"
+  ],
+  "feedback": "A clear hierarchy helps people identify the next action."
+ },
+ "mechanical": {
+  "skills": [
+   [
+    "Material selection",
+    "Compare properties, environment, manufacturability and cost against requirements."
+   ],
+   [
+    "Tolerance",
+    "The permitted variation in a specified dimension."
+   ],
+   [
+    "Verification",
+    "Compare a design or sample with documented requirements using approved methods."
+   ]
+  ],
+  "question": "A component drawing specifies a tolerance. What does it describe?",
+  "options": [
+   "Allowed dimensional variation",
+   "The total project budget",
+   "The number of operators"
+  ],
+  "feedback": "Tolerance limits allowable deviation from a specified dimension."
+ },
+ "civil": {
+  "skills": [
+   [
+    "Quantity takeoff",
+    "Calculate material quantities from drawings and defined measurement rules."
+   ],
+   [
+    "Revision control",
+    "Identify current approved drawing versions and retain change history."
+   ],
+   [
+    "Bill of quantities",
+    "An itemised description and quantity schedule for construction work."
+   ]
+  ],
+  "question": "A newer drawing changes wall dimensions. What should happen to the quantity sheet?",
+  "options": [
+   "Recalculate after confirming the approved revision",
+   "Keep all old quantities unquestioned",
+   "Guess the difference"
+  ],
+  "feedback": "Approved dimensions should drive quantities and documented changes."
+ },
+ "electrical": {
+  "skills": [
+   [
+    "Schematic",
+    "A symbolic representation of electrical connections and components."
+   ],
+   [
+    "Isolation",
+    "Authorised procedures separate equipment from hazardous energy before work."
+   ],
+   [
+    "Rating",
+    "A documented equipment limit under specified operating conditions."
+   ]
+  ],
+  "question": "A schematic and a panel label disagree. What is the safe response?",
+  "options": [
+   "Stop and refer the discrepancy for authorised verification",
+   "Energise the equipment to check",
+   "Ignore the label"
+  ],
+  "feedback": "Conflicting documentation requires approved verification before work."
+ },
+ "electronics": {
+  "skills": [
+   [
+    "Signal range",
+    "The expected minimum and maximum values of a measured signal."
+   ],
+   [
+    "Sampling",
+    "Collect measurements at defined time intervals."
+   ],
+   [
+    "Error state",
+    "An explicit state that represents invalid input or device failure."
+   ]
+  ],
+  "question": "A sensor returns a value outside its documented range. Best response in simulation?",
+  "options": [
+   "Flag it as invalid and test error handling",
+   "Treat every value as normal",
+   "Replace it with a random number"
+  ],
+  "feedback": "Explicit validation prevents invalid measurements from looking trustworthy."
+ },
+ "solar": {
+  "skills": [
+   [
+    "Energy yield",
+    "Total energy generated during a defined interval, commonly recorded in kWh."
+   ],
+   [
+    "Baseline",
+    "Reference output under documented conditions for comparison."
+   ],
+   [
+    "Performance monitoring",
+    "Review measured output and alerts to identify changes for investigation."
+   ]
+  ],
+  "question": "Output drops after heavy cloud cover. What should you compare?",
+  "options": [
+   "Weather conditions and historical readings",
+   "Only the installation date",
+   "Unrelated room temperature"
+  ],
+  "feedback": "Generation varies with sunlight and conditions, so contextual comparison matters."
+ },
+ "ev": {
+  "skills": [
+   [
+    "Service intake",
+    "Document reported symptoms, context and vehicle identification for a service team."
+   ],
+   [
+    "Diagnostic code",
+    "A recorded indication that requires interpretation using approved documentation."
+   ],
+   [
+    "Safety escalation",
+    "Refer suspected hazards to appropriately trained personnel under workplace procedures."
+   ]
+  ],
+  "question": "A customer reports a battery warning. What should an intake worker do?",
+  "options": [
+   "Record the warning and refer to authorised technicians",
+   "Open the battery pack immediately",
+   "Dismiss the warning"
+  ],
+  "feedback": "Battery-related faults require trained staff and manufacturer-approved procedures."
+ },
+ "production": {
+  "skills": [
+   [
+    "Cycle time",
+    "Time required to complete one defined process cycle."
+   ],
+   [
+    "Bottleneck",
+    "The stage that constrains overall throughput."
+   ],
+   [
+    "Rework",
+    "Additional processing needed to correct an item that misses requirements."
+   ]
+  ],
+  "question": "One stage processes 10 units/hour while others process 20. Which constrains output?",
+  "options": [
+   "The 10-unit stage",
+   "The fastest stage",
+   "No stage"
+  ],
+  "feedback": "The slowest stage sets the capacity of a simple sequential process."
+ },
+ "quality": {
+  "skills": [
+   [
+    "Inspection criterion",
+    "A documented condition an item must satisfy."
+   ],
+   [
+    "Traceability",
+    "Connect items or batches to relevant records and process history."
+   ],
+   [
+    "Corrective action",
+    "Address a confirmed cause of a nonconformity and verify effectiveness."
+   ]
+  ],
+  "question": "A batch fails a required inspection. What should an inspector do?",
+  "options": [
+   "Record and segregate according to the approved process",
+   "Mark it approved without evidence",
+   "Erase failed results"
+  ],
+  "feedback": "Traceable records and approved containment support quality decisions."
+ },
+ "hr": {
+  "skills": [
+   [
+    "Job analysis",
+    "Identify responsibilities and skills necessary for a role."
+   ],
+   [
+    "Structured interview",
+    "Use consistent role-related questions and scoring criteria."
+   ],
+   [
+    "Evidence-based scoring",
+    "Assess job-relevant responses against a defined rubric."
+   ]
+  ],
+  "question": "Two applicants answer the same question differently. Best evaluation method?",
+  "options": [
+   "Score evidence against the same rubric",
+   "Choose based on unrelated personal traits",
+   "Change criteria for each person"
+  ],
+  "feedback": "Consistent job-related criteria reduce arbitrary judgments."
+ },
+ "bank": {
+  "skills": [
+   [
+    "Service disclosure",
+    "Explain account fees, features and terms clearly before a decision."
+   ],
+   [
+    "Needs assessment",
+    "Understand a customer's stated goals and constraints."
+   ],
+   [
+    "Escalation",
+    "Refer complaints or uncertain terms to authorised support channels."
+   ]
+  ],
+  "question": "A customer is unsure about a recurring fee. What should you do?",
+  "options": [
+   "Explain the applicable published fee and alternatives",
+   "Hide it until after signup",
+   "Promise an unofficial waiver"
+  ],
+  "feedback": "Transparent disclosure supports informed choice."
+ },
+ "insurance": {
+  "skills": [
+   [
+    "Policy document",
+    "Defines coverage, conditions, exclusions and procedures for a contract."
+   ],
+   [
+    "Claim reference",
+    "A stable identifier used to track correspondence and review status."
+   ],
+   [
+    "Document verification",
+    "Check completeness and consistency via approved processes."
+   ]
+  ],
+  "question": "A claim file lacks a required document. Best response?",
+  "options": [
+   "Explain the missing item and approved submission route",
+   "Guarantee approval immediately",
+   "Publish the claimant's details"
+  ],
+  "feedback": "A clear request and privacy-conscious review support the authorised decision process."
+ },
+ "fintech": {
+  "skills": [
+   [
+    "Transaction reference",
+    "A unique identifier linking a payment to records."
+   ],
+   [
+    "Settlement",
+    "Reconciliation and transfer of funds through the applicable payment process."
+   ],
+   [
+    "Exception queue",
+    "A list of unmatched or unresolved records requiring investigation."
+   ]
+  ],
+  "question": "A debit and settlement record share the same reference but amounts differ. What next?",
+  "options": [
+   "Flag the mismatch for authorised review",
+   "Mark both as matched",
+   "Create a fake settlement record"
+  ],
+  "feedback": "Amount discrepancies require investigation rather than forced matching."
+ },
+ "analyst": {
+  "skills": [
+   [
+    "Stakeholder",
+    "A person or group affected by a solution or decision."
+   ],
+   [
+    "User story",
+    "A concise description of a user's goal and benefit."
+   ],
+   [
+    "Acceptance criteria",
+    "Observable conditions that a result must meet to be accepted."
+   ]
+  ],
+  "question": "A requirement says 'make search better'. What is missing?",
+  "options": [
+   "Measurable acceptance criteria",
+   "A longer title",
+   "An unrelated design choice"
+  ],
+  "feedback": "Testable criteria clarify what improvement means."
+ },
+ "procurement": {
+  "skills": [
+   [
+    "Lead time",
+    "Time between ordering and receiving an item or service."
+   ],
+   [
+    "Total cost",
+    "The sum of relevant item, delivery and other applicable costs."
+   ],
+   [
+    "Supplier scorecard",
+    "Track supplier performance against agreed criteria such as quality and delivery."
+   ]
+  ],
+  "question": "Supplier A quotes ₹100 plus ₹15 delivery; B ₹110 including delivery. Lower total?",
+  "options": [
+   "Supplier B",
+   "Supplier A",
+   "Both cost the same"
+  ],
+  "feedback": "A totals ₹115; B totals ₹110."
+ },
+ "pm": {
+  "skills": [
+   [
+    "Dependency",
+    "A task or milestone that relies on another activity or outcome."
+   ],
+   [
+    "Risk register",
+    "Document uncertain events, impact, owners and mitigation actions."
+   ],
+   [
+    "Status report",
+    "Summarise progress, blockers, next actions and decisions required."
+   ]
+  ],
+  "question": "Task B cannot start until Task A finishes. A slips. What should you inspect?",
+  "options": [
+   "Impact on B and other dependent milestones",
+   "Only the colour of the chart",
+   "Unrelated completed tasks"
+  ],
+  "feedback": "Dependencies reveal how schedule changes propagate."
+ },
+ "sales": {
+  "skills": [
+   [
+    "Discovery question",
+    "A question that helps understand the buyer's need and constraints."
+   ],
+   [
+    "Qualification",
+    "Assess whether a lead aligns with the offering and buying process."
+   ],
+   [
+    "Pipeline stage",
+    "A documented step in the sales process with specific exit criteria."
+   ]
+  ],
+  "question": "A prospect asks for a demo but has not described the problem. Best approach?",
+  "options": [
+   "Ask discovery questions before tailoring the demo",
+   "Guarantee results",
+   "Send an unrelated price list"
+  ],
+  "feedback": "Discovery helps demonstrate relevant value without unsupported promises."
+ },
+ "graphic": {
+  "skills": [
+   [
+    "Visual hierarchy",
+    "Use size, contrast and spacing to direct attention to important information."
+   ],
+   [
+    "Alignment",
+    "Arrange elements against shared guides for a coherent layout."
+   ],
+   [
+    "Contrast",
+    "Create visible differences between elements to support readability."
+   ]
+  ],
+  "question": "Small text blends into a background image. Best fix?",
+  "options": [
+   "Increase readability with sufficient contrast and spacing",
+   "Add more text",
+   "Use the same colour as the image"
+  ],
+  "feedback": "Readable text requires clear visual separation from its background."
+ },
+ "video": {
+  "skills": [
+   [
+    "Storyboard",
+    "Sequence planned shots and content before editing."
+   ],
+   [
+    "Caption",
+    "Text representation of spoken words and relevant audio information."
+   ],
+   [
+    "Aspect ratio",
+    "The proportional relationship between frame width and height."
+   ]
+  ],
+  "question": "A video must work in a muted feed. What is essential?",
+  "options": [
+   "Readable accurate captions and meaningful visuals",
+   "A louder soundtrack only",
+   "Unlabelled dialogue clips"
+  ],
+  "feedback": "Captions and clear visuals communicate meaning without sound."
+ },
+ "writer": {
+  "skills": [
+   [
+    "Audience intent",
+    "Understand what the intended reader wants to learn or accomplish."
+   ],
+   [
+    "Evidence",
+    "Reliable information supporting a specific factual claim."
+   ],
+   [
+    "Call to action",
+    "A clear request that guides the reader to a next step."
+   ]
+  ],
+  "question": "A marketing draft claims guaranteed results without proof. What should you do?",
+  "options": [
+   "Replace the claim with accurate supported benefits",
+   "Add more exclamation marks",
+   "Repeat the guarantee"
+  ],
+  "feedback": "Honest claims help readers make informed decisions."
+ },
+ "journal": {
+  "skills": [
+   [
+    "Primary source",
+    "Original evidence such as a document, dataset or direct statement."
+   ],
+   [
+    "Attribution",
+    "Identify the source of a statement or claim."
+   ],
+   [
+    "Correction",
+    "Clearly update an inaccurate report and explain the relevant change."
+   ]
+  ],
+  "question": "A source makes an unverified allegation. How should it be handled?",
+  "options": [
+   "Seek corroboration and clearly attribute any reported allegation",
+   "Publish it as established fact",
+   "Invent another source"
+  ],
+  "feedback": "Verification and attribution distinguish allegations from confirmed facts."
+ },
+ "social": {
+  "skills": [
+   [
+    "Content pillar",
+    "A recurring subject that supports an audience and brand goal."
+   ],
+   [
+    "Engagement",
+    "Interactions with content, such as comments or clicks, defined for a metric."
+   ],
+   [
+    "Moderation policy",
+    "Consistent rules for handling harmful content and legitimate feedback."
+   ]
+  ],
+  "question": "A post gets many likes but few website visits. What does this establish?",
+  "options": [
+   "Strong likes do not establish website conversion",
+   "Every liker purchased",
+   "The campaign must have no value"
+  ],
+  "feedback": "Engagement and conversion are different measurements."
+ },
+ "photo": {
+  "skills": [
+   [
+    "Shot list",
+    "A planned sequence of images needed for a project."
+   ],
+   [
+    "Exposure",
+    "The amount of light recorded in an image, affected by capture settings."
+   ],
+   [
+    "Usage rights",
+    "Permission and licensing determine which uses of an image are authorised."
+   ]
+  ],
+  "question": "A client wants a photo reused in a new campaign. What should be checked?",
+  "options": [
+   "The applicable licence and consent",
+   "Only file size",
+   "Whether the filename is short"
+  ],
+  "feedback": "Permission for one use does not automatically cover another."
+ },
+ "ssc": {
+  "skills": [
+   [
+    "Syllabus map",
+    "Organise topics from the official current notice into a study checklist."
+   ],
+   [
+    "Error log",
+    "Track incorrect answers and classify the reason for each error."
+   ],
+   [
+    "Timed practice",
+    "Solve a set within a defined time and review accuracy afterwards."
+   ]
+  ],
+  "question": "You repeatedly miss ratio questions. Best next study step?",
+  "options": [
+   "Review error patterns and practise targeted ratio problems",
+   "Avoid ratios completely",
+   "Only attempt full mocks faster"
+  ],
+  "feedback": "Targeted revision addresses the observed weakness."
+ },
+ "rail": {
+  "skills": [
+   [
+    "Official notice",
+    "A recruitment authority's published announcement defines application requirements."
+   ],
+   [
+    "Document checklist",
+    "List records needed for application and verification according to the notice."
+   ],
+   [
+    "Deadline tracking",
+    "Record official dates alongside source and last verification time."
+   ]
+  ],
+  "question": "A social post claims dates changed. What should you check?",
+  "options": [
+   "The official recruitment authority notice",
+   "Only the comments",
+   "A payment request in the post"
+  ],
+  "feedback": "The issuing authority is the reliable source for changed dates."
+ },
+ "bankexam": {
+  "skills": [
+   [
+    "Reasoning pattern",
+    "An underlying relationship or rule used to solve a question."
+   ],
+   [
+    "Section pacing",
+    "Allocate time by section while monitoring accuracy."
+   ],
+   [
+    "Review queue",
+    "List errors to revisit using the correct reasoning method."
+   ]
+  ],
+  "question": "A mock has one time-consuming puzzle. What is a useful strategy?",
+  "options": [
+   "Follow a time budget and revisit later if allowed",
+   "Spend the entire test on it",
+   "Guess every other answer"
+  ],
+  "feedback": "Pacing helps distribute effort according to exam rules."
+ },
+ "civilservice": {
+  "skills": [
+   [
+    "Issue framing",
+    "Define the policy problem and stakeholders before proposing measures."
+   ],
+   [
+    "Evidence synthesis",
+    "Combine relevant sources while preserving disagreements and limitations."
+   ],
+   [
+    "Trade-off",
+    "A choice involves competing benefits, costs or constraints."
+   ]
+  ],
+  "question": "A policy answer has competing objectives. Best structure?",
+  "options": [
+   "Explain trade-offs and evidence before a conclusion",
+   "State only an unsupported slogan",
+   "Invent statistics"
+  ],
+  "feedback": "A structured response presents evidence, perspectives and limitations."
+ },
+ "publicadmin": {
+  "skills": [
+   [
+    "Service standard",
+    "A published requirement or target describing how requests are handled."
+   ],
+   [
+    "Case register",
+    "Track requests, dates, status and responsible office."
+   ],
+   [
+    "Record integrity",
+    "Maintain accurate records and log authorised changes."
+   ]
+  ],
+  "question": "A request lacks a document listed by the authority. What should happen?",
+  "options": [
+   "Explain the published requirement and approved options",
+   "Change requirements for that visitor",
+   "Delete the request quietly"
+  ],
+  "feedback": "Consistent transparent handling supports fair public service."
+ },
+ "legal": {
+  "skills": [
+   [
+    "Case index",
+    "A structured list of case documents, identifiers and dates."
+   ],
+   [
+    "Confidentiality",
+    "Limit access to records under applicable rules and authorisation."
+   ],
+   [
+    "Chronology",
+    "Arrange events by date and identify the source for each entry."
+   ]
+  ],
+  "question": "A date in a case summary cannot be verified. What should you do?",
+  "options": [
+   "Mark it uncertain and refer to source records",
+   "Invent a date",
+   "Present it as confirmed"
+  ],
+  "feedback": "A reliable chronology distinguishes verified details from gaps."
+ },
+ "nurse": {
+  "skills": [
+   [
+    "Handover structure",
+    "Organise essential information for communication between authorised care team members."
+   ],
+   [
+    "Documentation integrity",
+    "Record observations accurately and identify missing information."
+   ],
+   [
+    "Escalation",
+    "Raise uncertainty or concerns to the responsible qualified supervisor according to policy."
+   ]
+  ],
+  "question": "A simulated handover is missing a critical record. Best action?",
+  "options": [
+   "Flag the gap and ask the responsible clinician",
+   "Guess the missing information",
+   "Copy unrelated records"
+  ],
+  "feedback": "Missing clinical information should be clarified through the responsible team."
+ },
+ "pharma": {
+  "skills": [
+   [
+    "Batch traceability",
+    "Connect a product record to its batch identifier and relevant inventory data."
+   ],
+   [
+    "Expiry tracking",
+    "Identify documented expiry dates and flag products requiring authorised review."
+   ],
+   [
+    "Discrepancy report",
+    "Record a mismatch and refer it through the approved quality process."
+   ]
+  ],
+  "question": "A stock label differs from the recorded batch. Best action?",
+  "options": [
+   "Report and segregate per approved procedure",
+   "Change the label to match",
+   "Dispense without review"
+  ],
+  "feedback": "Batch discrepancies must be handled through authorised processes."
+ },
+ "research": {
+  "skills": [
+   [
+    "Research question",
+    "A focused question defining what an investigation aims to examine."
+   ],
+   [
+    "Methodology",
+    "A transparent description of how evidence is collected and analysed."
+   ],
+   [
+    "Limitation",
+    "A constraint affecting the interpretation or generalisability of findings."
+   ]
+  ],
+  "question": "A study outcome conflicts with the hypothesis. Best reporting practice?",
+  "options": [
+   "Report it accurately and discuss limitations",
+   "Exclude the result silently",
+   "Change the outcome"
+  ],
+  "feedback": "Transparent reporting preserves evidence and supports further inquiry."
+ },
+ "agri": {
+  "skills": [
+   [
+    "Field observation",
+    "A recorded measurement or note linked to a plot, date and method."
+   ],
+   [
+    "Confounding variable",
+    "A factor that may affect a comparison alongside the variable of interest."
+   ],
+   [
+    "Data quality",
+    "Check completeness, measurement consistency and provenance."
+   ]
+  ],
+  "question": "Two plots differ in both rainfall and crop variety. What can you conclude?",
+  "options": [
+   "The effects cannot be separated from this comparison alone",
+   "Only variety caused the difference",
+   "Only rainfall caused the difference"
+  ],
+  "feedback": "Multiple changing factors prevent a confident causal attribution."
+ }
+}
+
 // The build removes the case bank from free responses.
 const pathCases = {
  office:['Two rows share a phone number but have different names. Merge them?','Check the original forms and unique IDs. A family may share a phone. Keep both until verified and log the decision.'],
@@ -117,6 +1409,64 @@ const pathCases = {
  research:["A result differs from the initial hypothesis.","Report the result transparently, examine assumptions and methods, discuss uncertainty and document any new exploratory analysis."],
  agri:["Two plots differ in both rainfall and seed variety.","Record possible confounders, avoid attributing the whole difference to one factor and propose a controlled comparison with qualified guidance."]
 }
+const pathChallenges = {
+ "office": "Build a fictional 20-record register with duplicate IDs, invalid dates and missing owners. Produce a clean version and an exception log that explains each correction.",
+ "service": "Build a five-ticket support queue including priority, owner, promised update and escalation reason. Draft two empathetic replies and assess whether each provides a clear next step.",
+ "retail": "Create a product comparison for three fictional shopper profiles. Include a budget, feature trade-offs, returns assumptions and an ethical recommendation for each.",
+ "hotel": "Prepare a fictional occupancy sheet and handle three arrival exceptions. Deliver a desk handover with owner, deadline, guest preference and unresolved questions.",
+ "trade": "Create a simulated workshop inspection register covering tools, visual defects and escalation. Include a sample maintenance handover without performing physical repairs.",
+ "ops": "Reconcile a fictional ten-SKU inventory with partial deliveries and returns. Deliver a variance report with possible causes and a review checklist.",
+ "apprentice": "Select two genuine notices independently and prepare an anonymised comparison of eligibility, training goals and application steps. Mark uncertain facts for verification.",
+ "clinic": "Create a fictional clinic reception schedule with cancellations, overlaps and incomplete referrals. Produce a privacy-conscious handover and escalation log.",
+ "accounts": "Prepare an eight-invoice practice ledger with partial receipts and a credit note. Show the matched balance, unresolved exceptions and an aging summary.",
+ "data": "Build a spreadsheet dashboard from fictional daily visits, orders and channel data. Compare channel rates, flag missing values and write a limitations statement.",
+ "teach": "Design a three-part micro-lesson with an objective, worked example, two misconception checks and a short exit ticket. Explain how to adapt based on the results.",
+ "growth": "Draft a fictional campaign with two creative variants, audience hypothesis, sample spend and conversion data. Compare cost per conversion and describe the experiment limitations.",
+ "return": "Write a career-return portfolio containing a strengths map, two current work samples, a learning plan and a concise honest introduction.",
+ "remote": "Simulate a distributed project across three time zones. Prepare weekly updates, a decision log and a handover that resolves a blocked dependency.",
+ "solo": "Create a fictional client proposal including deliverables, two milestones, revision limits and acceptance criteria. Draft a response to a change request.",
+ "student": "Build a two-week study and shift schedule including exam preparation. Resolve two fictional schedule conflicts and explain your availability message.",
+ "frontend": "Build a responsive prototype with accessible inputs, empty states and keyboard navigation. Document three tested viewport sizes and two accessibility fixes.",
+ "backend": "Design an API for an order queue with validation, ownership and idempotent updates. Produce a route table, error examples and six tests including retries.",
+ "mobile": "Prototype offline editing, loading, failure and conflict screens. Write test cases for reconnection, interrupted saves and small displays.",
+ "qa": "Create a test matrix for a fictional booking app with positive, negative and boundary cases. Write two defect reports and a regression checklist.",
+ "cloud": "Create a sample CI/CD design with validation stages, monitoring signals, staged rollout and rollback criteria. Simulate a failed release and document recovery.",
+ "security": "Prepare a defensive access-review table and simulated phishing incident report using fictional information. Define evidence to preserve and responsibilities for escalation.",
+ "ai": "Evaluate a small fictional classifier using a confusion matrix, precision and recall. Compare two models and state why the sample is insufficient for production decisions.",
+ "ux": "Design alternative booking flow wireframes and run a small usability exercise. Record observed problems, prioritise them by impact and explain your revision.",
+ "mechanical": "Review a fictional component drawing and material comparison. List tolerance assumptions, failure concerns and questions for an authorised engineering reviewer.",
+ "civil": "Develop a fictional room quantity estimate with unit conversions, exclusions and a revised drawing. Compare two versions and create a review log.",
+ "electrical": "Create a paper-only training schematic interpretation report with component symbols, documented ratings and questions for qualified reviewers; do not operate equipment.",
+ "electronics": "Design a simulated sensor control flow with normal, out-of-range and missing samples. Provide pseudocode, test inputs and expected status messages.",
+ "solar": "Analyse fictional weekly generation and weather records. Identify two anomalies, present an output chart and propose questions for authorised maintenance staff.",
+ "ev": "Create a simulated service workflow for three customer reports. Capture symptoms, priority and authorised handoff without attempting vehicle diagnostics.",
+ "production": "Create a fictional production table with times, downtime and defects. Compare throughput before and after a proposed change while preserving quality checks.",
+ "quality": "Create a defect Pareto-style table and batch trace log for sample items. Draft a corrective-action investigation with evidence and follow-up checks.",
+ "hr": "Prepare a fictional job description, competency rubric and structured interview plan. Assess sample responses using evidence and document any missing information.",
+ "bank": "Create a fictional account-comparison guide with stated fees and assumptions. Draft a clear complaint escalation and a customer needs questionnaire.",
+ "insurance": "Build a mock claims queue with incomplete documents, status and follow-up dates. Draft neutral update messages without deciding eligibility or coverage.",
+ "fintech": "Reconcile fictional transactions with failed, reversed and pending cases. Deliver an exception log and status update with no unsupported refund promises.",
+ "analyst": "Draft requirements for a fictional service portal. Include six user stories, measurable criteria, a process map and questions to resolve ambiguous requirements.",
+ "procurement": "Compare three fictional supplier proposals including delivery, terms and quality risks. Produce a weighted scorecard and justify the recommendation.",
+ "pm": "Create a project schedule with six milestones, dependencies and two risks. Simulate a delay and deliver a revised plan and stakeholder update.",
+ "sales": "Build a fictional ten-lead pipeline, discovery notes and follow-up plan. Draft an objection response and identify what evidence supports each stage.",
+ "graphic": "Create a miniature brand kit and three campaign variants with original content. Check hierarchy, colour contrast, spacing and export specifications.",
+ "video": "Plan and edit an original or permitted short video in two aspect ratios. Deliver a shot list, caption file or transcript and an export quality checklist.",
+ "writer": "Write a fictional launch page, three email subject lines and an FAQ. Annotate claims, edit for clarity and test two messages against the same goal.",
+ "journal": "Prepare a sourced briefing on a public topic with primary records, a fact-check table and correction protocol. Explicitly identify uncertainty.",
+ "social": "Build an original two-week fictional content plan including formats, accessible copy and metrics. Draft responses to three moderation scenarios.",
+ "photo": "Create a fictional product brief and make a permitted shot set. Present selected images, a contact sheet and a simple usage-rights register.",
+ "ssc": "Build a four-week mock revision calendar using a verified official syllabus. Record simulated topic accuracy, weak areas and adjustment criteria.",
+ "rail": "Compare two official recruitment notices and develop a fictional applicant readiness tracker. Include eligibility uncertainties and a revision calendar.",
+ "bankexam": "Create a four-week reasoning and numerical practice plan. Log sample timing, accuracy and error types, and revise the plan after a mock.",
+ "civilservice": "Write two timed policy briefs using verified public sources and a rubric for relevance, evidence, feasibility and balanced reasoning.",
+ "publicadmin": "Build a fictional service desk tracker and neutral messages for delayed, complete and incomplete cases. Include escalation owners and a privacy check.",
+ "legal": "Create an anonymised simulated case file and document index, chronology and missing-record log. Draft a review checklist for authorised staff.",
+ "nurse": "Develop a classroom-only fictional handover exercise with missing administrative fields, escalation cues and a communication rubric. No treatment recommendations.",
+ "pharma": "Create a simulated pharmacy inventory file with mismatched batch records and expiry flags. Draft an exception register for a qualified pharmacist or quality team.",
+ "research": "Create a short proposal with a research question, source map, ethical considerations, sample design and a plan for documenting uncertainty.",
+ "agri": "Analyse fictional field records with missing observations and different conditions. Present a chart, data-quality log and questions for a qualified agricultural specialist."
+}
 let pathGroup='All', pathOpen='', pathQuery='', pathFilter='All'
 function pathProgress(){return studyData().careerPaths??={}}
 function pathSaved(){return studyData().savedCareerPaths??=[]}
@@ -143,12 +1493,87 @@ function savePathDraft(id,value){
  const status=$('#pathDraftStatus')
  if(status)status.textContent=draft.length+'/1000 characters · draft saved'
 }
+// Keep independent learning progress fields to preserve the existing work-sample checklist.
+const pathQuizRuns=Object.create(null)
+function pathSkillProgress(){return studyData().careerSkills??={}}
+function pathQuizScores(){return studyData().careerQuizScores??={}}
+function pathProjectProgress(){return studyData().careerProjects??={}}
+function skillCount(id){return [1,2,4].filter(bit=>(pathSkillProgress()[id]||0)&bit).length}
+function togglePathSkill(id,i){
+ if(!Object.hasOwn(pathLessons,id)||![0,1,2].includes(i))return
+ const progress=pathSkillProgress()
+ progress[id]=(progress[id]||0)^(1<<i)
+ save();render()
+}
+function pathQuestions(id){
+ const lesson=pathLessons[id]
+ if(!lesson||!Object.hasOwn(pathLessons,id))return []
+ const seed=careerPaths.findIndex(p=>p.id===id)
+ const shuffle=(question,options,correct,feedback,n)=>{
+  // Rotate choices deterministically, keeping the same correct answer on every render.
+  const shift=(seed+n)%options.length
+  return {question,options:options.slice(shift).concat(options.slice(0,shift)),correct:(correct-shift+options.length)%options.length,feedback}
+ }
+ const terms=lesson.skills.map(s=>s[0])
+ return [...lesson.skills.map(([term,description],i)=>shuffle('Which concept matches this description? '+description,terms,i,term+' — '+description,i)),shuffle(lesson.question,lesson.options,0,lesson.feedback,3)]
+}
+function beginPathQuiz(id){
+ if(!Object.hasOwn(pathLessons,id))return
+ pathQuizRuns[id]={at:0,answers:[]}
+ render()
+}
+function selectPathAnswer(id,choice){
+ const run=pathQuizRuns[id],questions=pathQuestions(id)
+ if(!run||!Number.isInteger(choice)||choice<0||choice>=3||run.at>=questions.length||run.answers.length!==run.at)return
+ run.answers.push(choice)
+ if(run.answers.length===questions.length){
+  const score=questions.filter((q,i)=>run.answers[i]===q.correct).length
+  const previous=pathQuizScores()[id]
+  pathQuizScores()[id]={last:score,best:Math.max(score,previous?.best||0),attempts:Math.min((previous?.attempts||0)+1,9999)}
+  save()
+ }
+ render()
+}
+function nextPathQuestion(id){
+ const run=pathQuizRuns[id]
+ if(!run||run.answers.length!==run.at+1)return
+ run.at++
+ render()
+}
+function pathQuizView(id){
+ const questions=pathQuestions(id),run=pathQuizRuns[id],score=pathQuizScores()[id]
+ const stats=score?`<p class="path-quiz-stat">Best: ${score.best}/4 · Latest: ${score.last}/4 · Attempts: ${score.attempts}</p>`:'<p>Four questions: three core concepts and one workplace scenario.</p>'
+ if(!run)return `<section class="card path-learning-card"><h3>Knowledge check</h3>${stats}<button onclick="beginPathQuiz('${id}')">Start quiz</button></section>`
+ if(run.at>=questions.length){
+  const correct=questions.filter((q,i)=>run.answers[i]===q.correct).length
+  return `<section class="card path-learning-card"><h3>Quiz complete</h3><div class="path-quiz-score"><strong>${correct}/4</strong><span>${correct===4?'All correct! Try applying the concepts to your work sample.':'Review the explanations and practise the concepts again.'}</span></div>${stats}<details><summary>Review every answer</summary><ol class="path-review">${questions.map((q,i)=>`<li><b>${esc(q.question)}</b><p>Your answer: ${esc(q.options[run.answers[i]])} · ${run.answers[i]===q.correct?'Correct':'Incorrect'}</p><p>Correct: ${esc(q.options[q.correct])}. ${esc(q.feedback)}</p></li>`).join('')}</ol></details><button onclick="beginPathQuiz('${id}')">Try again</button></section>`
+ }
+ const q=questions[run.at],answered=run.answers.length>run.at
+ return `<section class="card path-learning-card"><div class="split"><h3>Knowledge check</h3><span class="tag">${run.at+1} / ${questions.length}</span></div><progress max="${questions.length}" value="${run.answers.length}"></progress><p class="path-question">${esc(q.question)}</p><div class="path-options">${q.options.map((option,i)=>`<button class="ghost ${answered&&i===q.correct?'path-correct':answered&&i===run.answers[run.at]?'path-incorrect':''}" ${answered?'disabled':''} onclick="selectPathAnswer('${id}',${i})">${esc(option)}${answered&&i===q.correct?' · Correct answer':answered&&i===run.answers[run.at]?' · Your answer':''}</button>`).join('')}</div>${answered?`<div class="path-explanation" role="status"><strong>${run.answers[run.at]===q.correct?'Correct':'Review this concept'}</strong><p>${esc(q.feedback)}</p></div><button onclick="nextPathQuestion('${id}')">${run.at===questions.length-1?'See results':'Next question'}</button>`:''}</section>`
+}
+function togglePathProject(id,i){
+ if(!hasPro||!Object.hasOwn(pathChallenges,id)||![0,1,2].includes(i))return
+ const progress=pathProjectProgress()
+ progress[id]=(progress[id]||0)^(1<<i)
+ save();render()
+}
+function pathLearningView(id){
+ const lesson=pathLessons[id]
+ if(!lesson)return ''
+ return `<section class="card path-learning-card"><div class="split"><h3>Learn the essentials</h3><span class="tag">${skillCount(id)}/3 reviewed</span></div><p>Study each concept, recall the meaning, then check it off when you can explain it in your own words.</p><div class="path-flashcards">${lesson.skills.map(([term,description],i)=>`<div class="path-flashcard"><details><summary>${esc(term)}</summary><p>${esc(description)}</p></details><label><input type="checkbox" ${(pathSkillProgress()[id]||0)&(1<<i)?'checked':''} onchange="togglePathSkill('${id}',${i})">I can explain this</label></div>`).join('')}</div></section>`
+}
+function pathProProject(id){
+ if(!hasPro||!Object.hasOwn(pathChallenges,id))return ''
+ const flags=pathProjectProgress()[id]||0
+ const criteria=['I completed all the deliverables in the brief.','I checked the evidence, calculations or assumptions and recorded limitations.','I can explain my decisions and what I would improve in an interview.']
+ return `<section class="card path-learning-card path-pro-project"><div class="split"><h3>Advanced portfolio project</h3><span class="tag">Pro</span></div><p>${esc(pathChallenges[id])}</p><h4>Self-review checklist</h4><p>Use this to assess your own work. Completion is not a professional certification.</p>${criteria.map((c,i)=>`<label><input type="checkbox" ${flags&(1<<i)?'checked':''} onchange="togglePathProject('${id}',${i})">${esc(c)}</label>`).join('')}<p class="path-quiz-stat">${[1,2,4].filter(bit=>flags&bit).length}/3 project checks complete</p></section>`
+}
 function matchingPaths(){
  const words=pathQuery.trim().toLowerCase().split(/\s+/).filter(Boolean)
  return careerPaths.filter(p=>{
-  const text=[p.name,p.group,p.job,p.project,...p.tasks].join(' ').toLowerCase()
+  const text=[p.name,p.group,p.job,p.project,...p.tasks,...pathLessons[p.id].skills.map(skill=>skill[0])].join(' ').toLowerCase()
   return (pathGroup==='All'||p.group===pathGroup)&&words.every(word=>text.includes(word))&&
-  (pathFilter==='All'||pathFilter==='Saved'&&pathSaved().includes(p.id)||pathFilter==='In progress'&&pathCount(p.id)>0&&pathCount(p.id)<3||pathFilter==='Completed'&&pathCount(p.id)===3)
+  (pathFilter==='All'||pathFilter==='Saved'&&pathSaved().includes(p.id)||pathFilter==='In progress'&&pathCount(p.id)>0&&pathCount(p.id)<3||pathFilter==='Completed'&&pathCount(p.id)===3||pathFilter==='Quiz completed'&&Object.hasOwn(pathQuizScores(),p.id))
  })
 }
 function pathCards(rows){
@@ -172,37 +1597,40 @@ function pathView(){
  <div><strong>${careerPaths.length}</strong><span>Available paths</span></div>
  <div><strong>${pathSaved().length}</strong><span>Saved</span></div>
  <div><strong>${started}</strong><span>In progress</span></div>
- <div><strong>${completed}</strong><span>Completed</span></div></div>
+ <div><strong>${completed}</strong><span>Work samples done</span></div><div><strong>${careerPaths.filter(x=>Object.hasOwn(pathQuizScores(),x.id)).length}</strong><span>Quizzes completed</span></div></div>
  <div class="card path-controls"><label>Search careers<input type="search" value="${esc(pathQuery)}" placeholder="Try banking, design, railway…" oninput="pathQuery=this.value;updatePathResults()"></label>
  <label>Category<select onchange="pathGroup=this.value;updatePathResults()">${groups.map(g=>`<option value="${esc(g)}" ${g===pathGroup?'selected':''}>${g==='All'?'All categories':esc(g)}</option>`).join('')}</select></label>
- <label>My progress<select onchange="pathFilter=this.value;updatePathResults()">${['All','Saved','In progress','Completed'].map(f=>`<option value="${f}" ${f===pathFilter?'selected':''}>${f==='All'?'All paths':f}</option>`).join('')}</select></label>
+ <label>My progress<select onchange="pathFilter=this.value;updatePathResults()">${['All','Saved','In progress','Completed','Quiz completed'].map(f=>`<option value="${f}" ${f===pathFilter?'selected':''}>${f==='All'?'All paths':f}</option>`).join('')}</select></label>
  <button class="ghost" onclick="pathGroup='All';pathFilter='All';pathQuery='';render()">Clear filters</button></div>
  <p id="pathResultCount" role="status" class="path-results-count">${rows.length} of ${careerPaths.length} career paths</p>
  <div id="pathResults" class="path-grid">${pathCards(rows)}</div>`
  }
  const index=jobCatalog.findIndex(x=>x.name===p.job)
- const sample=pathCases[p.id]
+ const sample=hasPro?pathCases[p.id]:null
  return `<div class="path-detail"><button class="ghost" onclick="pathOpen='';render()">← Career paths</button>
  ${title(esc(p.name),esc(p.project),`<button class="ghost" aria-pressed="${pathSaved().includes(p.id)}" onclick="togglePath('${p.id}')">${pathSaved().includes(p.id)?'★ Saved':'☆ Save path'}</button>`)}
+ ${pathLearningView(p.id)}
+ ${pathQuizView(p.id)}
  <section class="card"><h3>Work sample · ${count(p.id)}/3</h3>
  <progress max="3" value="${count(p.id)}"></progress>
  ${p.tasks.map((t,i)=>`<label><input type="checkbox" ${flags(p.id)&(1<<i)?'checked':''} onchange="markPath('${p.id}',${i})">${esc(t)}</label>`).join('')}
- <div class="actions"><button onclick="jobOpen(${index})">Browse related jobs →</button>${btn('Build resume','Resume builder','ghost')}</div></section>
+ <div class="actions"><button onclick="jobOpen(${index})">Browse related jobs →</button>${btn('Build resume','Resume builder','ghost')}${btn('Career tools','Career tools','ghost')}</div></section>
  <section class="card"><h3>Interview warm-up</h3><p>${esc(p.question)}</p>
  <p>Give yourself one minute. Describe the situation, your action and the result.</p>
  <label for="pathDraft" class="path-draft-label">Practise your answer</label>
  <textarea id="pathDraft" class="path-draft" maxlength="1000" rows="5" placeholder="Situation, action, result…" oninput="savePathDraft('${p.id}',this.value)">${esc(pathDrafts()[p.id]||'')}</textarea>
  <p id="pathDraftStatus" role="status" class="path-draft-status">${(pathDrafts()[p.id]||'').length}/1000 characters · drafts save with your study progress</p><p class="path-draft-status">Use fictional examples or anonymised details. Avoid personal or confidential information.</p></section>
+ ${pathProProject(p.id)}
  <section class="card path-pro"><h3>Placement Pro · Case practice</h3>
  ${sample?`<p>${esc(sample[0])}</p><details><summary>Compare your answer</summary><p>${esc(sample[1])}</p></details>`:
- `<p>Practise a second scenario for each of the ${careerPaths.length} paths and compare your reasoning with a worked answer.</p>
+ `<p>Unlock an additional interview scenario with worked reasoning and an advanced role-specific portfolio project for all ${careerPaths.length} paths.</p>
  <details><summary>Preview a stock case</summary><p>Start with 8 items, receive 5 and sell 4. You count 8. What next?</p><p>Expect 9 items. Recount and check the latest receipts and sales before reporting the missing unit.</p></details>
  <div class="actions">${btn('View Pro options','Subscription','lime')}<button class="ghost" onclick="jobOpen(143)">Earn 30 days with 5 referrals</button></div>`}
  </section></div>`
 }
 icons['Career paths']='↗'
 sections[0][1].splice(2,0,'Career paths')
-features.splice(1,0,['↗','Career paths','Build a work sample across '+careerPaths.length+' career paths, from government exams to creative work.','Career paths'])
+features.splice(1,0,['↗','Career paths','Learn core skills, take quizzes and build a work sample across '+careerPaths.length+' career paths.','Career paths'])
 const beforePaths=render
 render=function(){
  if(page!=='Career paths')return beforePaths()

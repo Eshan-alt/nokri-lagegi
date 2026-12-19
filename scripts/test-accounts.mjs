@@ -7,8 +7,8 @@ const req=async(path,method='GET',body,extraHeaders=headers)=>worker.fetch(new R
 let a=await req('/api/account');assert.equal((await a.json()).registered,false);
 const p={name:'Student',degree:'MBA',role:'Product Manager',company:'Amazon',minutes:'60',year:'2nd year',emailReminders:true};
 a=await req('/api/account/register','POST',{profile:p});assert.equal(a.status,200);let j=await a.json();assert.equal(j.registered,true);assert.equal(j.profile.year,'2nd year');assert.equal(j.emailVerified,false);
-a=await req('/api/account/progress','PUT',{profile:p,progress:{study:{events:[{company:'Example'}]},solved:[1,2],notes:[{t:'Study'}]}});assert.equal(a.status,200);
-a=await req('/api/account');j=await a.json(); assert.equal(j.progress.study.events[0].company,'Example');assert.deepEqual(j.progress.solved,[1,2]);assert.equal(j.profile.emailReminders,true);
+a=await req('/api/account/progress','PUT',{profile:p,progress:{study:{events:[{company:'Example'}],careerSkills:{frontend:7},careerQuizScores:{frontend:{last:3,best:4,attempts:2}},careerProjects:{frontend:3}},solved:[1,2],notes:[{t:'Study'}]}});assert.equal(a.status,200);
+a=await req('/api/account');j=await a.json(); assert.equal(j.progress.study.events[0].company,'Example');assert.deepEqual(j.progress.solved,[1,2]);assert.equal(j.progress.study.careerSkills.frontend,7);assert.deepEqual(j.progress.study.careerQuizScores.frontend,{last:3,best:4,attempts:2});assert.equal(j.progress.study.careerProjects.frontend,3);assert.equal(j.profile.emailReminders,true);
 a=await req('/api/account/send-code','POST',{});assert.equal(a.status,503);
 a=await req('/api/account','GET',null,{...headers,'oai-authenticated-user-id':'other'});assert.equal((await a.json()).registered,false);
 a=await req('/api/account/register','POST',{profile:p},{...headers,origin:'https://other.test'});assert.equal(a.status,403);
@@ -24,9 +24,10 @@ for(let i=1;i<=5;i++){
 }
 const reward=await (await jobs('invite')).json()
 assert(Math.abs(reward.until-Date.now()-30*86400000)<30000)
-assert((await (await req('/')).text()).includes('data-tier="pro"'))
+assert((await (await req('/')).text()).includes('data-tier="pro"'));assert((await (await req('/paths.js')).text()).includes('Build a fictional 20-record register'))
 sqlite.exec('UPDATE invite_uses SET joined=joined-31*86400000')
 assert.equal((await jobs('pro')).status,403)
+assert(!(await (await req('/paths.js')).text()).includes('Build a fictional 20-record register'))
 assert.equal((await jobs('post',{kind:'forum',body:'What is the correct syllabus?'})).status,200)
 const post=(await (await jobs('board')).json()).posts[0]
 assert.equal((await jobs('post',{kind:'forum',body:'Try the official exam notice.',parent:post.id})).status,200)
