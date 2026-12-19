@@ -36,3 +36,15 @@ assert.equal((await jobs('admin')).status,403)
 assert.equal((await (await jobs('board')).json()).posts.length,2)
 assert.equal((await jobs('delete',{id:post.id})).status,200)
 console.log('Referral deduplication, five-account activation, 30-day expiry, forum and service privacy passed.')
+assert.equal((await jobs('post',{kind:'Mentor call',body:'Engineering · Mock interview · Weekends'})).status,200)
+assert((await (await jobs('orders')).json()).orders.some(o=>o.kind==='Mentor call'))
+const realFetch=globalThis.fetch
+try{
+ globalThis.fetch=async()=>{throw Error('Offline')}
+ assert.equal((await (await req('/api/public-jobs')).json()).unavailable,true)
+ globalThis.fetch=async()=>Response.json([{text:'QA',hostedUrl:'https://jobs.lever.co/meesho/aa-bb',categories:{location:'India'}},{text:'Other host',hostedUrl:'https://example.org/meesho/aa-bb'}])
+ const feedData=await (await req('/api/public-jobs')).json()
+ assert.equal(feedData.jobs.length,1)
+ assert.equal(feedData.jobs[0].location,'India')
+}finally{globalThis.fetch=realFetch}
+console.log('Mentor intake and simulated offline and online job feed checks passed.')

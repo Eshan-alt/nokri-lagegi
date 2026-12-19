@@ -12,6 +12,7 @@ for(let m of home.matchAll(/script src="([^"]+)"/g)){
 vm.runInContext(`
 assert.equal(coding.length,1029);assert.equal(coding.filter(x=>x.solution).length,pro?1029:4);assert.equal(apt.length,pro?225:10);assert.equal(Object.keys(reports).length,pro?16:0);
 for(let name of sections.flatMap(x=>x[1])){go(name);assert.ok(root.innerHTML.length>250,name);if(!pro&&gated.has(name))assert.ok(root.innerHTML.includes('Checkout'),name)}
+for(const i of [176,178]){jobOpen(i);assert.equal(root.innerHTML.includes("Unlock Pro with five referrals"),!pro)}
 page='Daily test';let d=getTest(false);assert.equal(d.count,pro?10:3);beginScheduled(false);testAction(false,'pick',0);scoreScheduled(d);assert.equal(d.done,true);go('Weekly test');assert.equal(root.innerHTML.includes('Checkout'),!pro)
 `,ctx);
 console.log('Access tier passed:',pro?'Pro':'Free');

@@ -75,15 +75,15 @@ function jobSources(x,i){
  const search=g===3||g===6||g===4?'in.indeed.com/jobs?q='+encodeURIComponent(keywords)+'&l='+encodeURIComponent(city):'www.google.com/search?q='+encodeURIComponent(keywords+' India 2026 2027 (site:gov.in OR site:nic.in OR site:ac.in)')
  const more=g===5?[pscList]:g===0?[jobPress,govPortals]:g===1?['ssc.gov.in','nta.ac.in','www.upsc.gov.in']:g===6?['www.amazon.jobs/en/search?base_query=&loc_query='+encodeURIComponent(city+', India')]:[]
  const due=i===43?calendarData().filter(e=>e.date>=today()&&e.date<=shiftDay(7)):[]
- return jobNoticesView(i)+`<h3>Find ${esc(name)}</h3><p>These links open external sources. Check the latest notice for dates, eligibility, fees and selection rules.</p><div class="jobLinks">${[...new Set([...dest.split(' '),...more])].map(d=>linkJob(d)).join('')}${linkJob(search,'Search for '+name)}</div>${due.map(e=>`<p>${esc(e.date)} · ${esc(e.company)} · ${esc(e.label)}</p>`).join('')}<div class="actions">${jobNavigate('Application tracker','Track an opening')}${jobNavigate('Placement calendar')}${jobBtn('Age check','jobOpen(115)')}</div>`+(i===35?jobCalendar():'')+(i===43?'<p>Closing soon covers the next seven days of selected notices and your calendar.</p>':'')
+ return (i===44||i===35?entranceLinks():'')+jobNoticesView(i)+`<h3>Find ${esc(name)}</h3><p>These links open external sources. Check the latest notice for dates, eligibility, fees and selection rules.</p><div class="jobLinks">${[...new Set([...dest.split(' '),...more])].map(d=>linkJob(d)).join('')}${linkJob(search,'Search for '+name)}</div>${due.map(e=>`<p>${esc(e.date)} · ${esc(e.company)} · ${esc(e.label)}</p>`).join('')}<div class="actions">${jobNavigate('Application tracker','Track an opening')}${jobNavigate('Placement calendar')}${jobBtn('Age check','jobOpen(115)')}</div>`+(i===35?jobCalendar():'')+(i===43?'<p>Closing soon covers the next seven days of selected notices and your calendar.</p>':'')
 }
 function jobHub(){
  if(jobSelected<0){
  const filters=[[-1,'All'],[-2,'Saved'],...jobGroups.map(([n],i)=>[i,n])]
- return title('Jobs & exams','Browse jobs, exam notices and tools for students across India.',jobBtn('Invite friends','jobOpen(143)'))+`<div class="jobBoard"><div class="kitHeader"><input type="search" aria-label="Search jobs and exams" placeholder="Search SSC, B.Tech, Himachal Pradesh, admit cards…" value="${esc(jobsQuery)}" oninput="jobsQuery=this.value;document.getElementById('jobItems').innerHTML=jobsList()"><div class="chiprow">${filters.map(([g,n])=>jobBtn(n,'jobsGroup='+g+';render()','chip '+(jobsGroup===g?'on':''))).join('')}</div></div>${jobsGroup===-1&&!jobsQuery?jobNoticesView():''}<div id="jobItems">${jobsList()}</div></div>`
+ return title('Jobs & exams','Browse jobs, exam notices and tools for students across India.',jobBtn('Invite friends','jobOpen(143)'))+`<div class="jobBoard">${opportunityShortcuts()}<div class="kitHeader"><input type="search" aria-label="Search jobs and exams" placeholder="Search JEE, NEET, PMIS, jobs, salaries…" value="${esc(jobsQuery)}" oninput="jobsQuery=this.value;document.getElementById('jobItems').innerHTML=jobsList()"><div class="chiprow">${filters.map(([g,n])=>jobBtn(n,'jobsGroup='+g+';render()','chip '+(jobsGroup===g?'on':''))).join('')}</div></div>${jobsGroup===-1&&!jobsQuery?jobNoticesView():''}<div id="jobItems">${jobsList()}</div></div>`
  }
  const i=jobSelected,x=jobCatalog[i]
- return title(esc(x.name),esc(x.group),jobBtn('Back to directory','jobSelected=-1;render()','ghost small'))+`<section class="card jobBoard" id="jobDetail">${i<115?jobSources(x,i):i<127?jobTools(i):jobService(i)}<p role="status" id="jobStatus"></p></section>`
+ return title(esc(x.name),esc(x.group),jobBtn('Back to directory','jobSelected=-1;render()','ghost small'))+`<section class="card jobBoard" id="jobDetail">${i<115?jobSources(x,i):i<127?jobTools(i):i<144?jobService(i):opportunityPage(i)}<p role="status" id="jobStatus"></p></section>`
 }
 const jField=(label,type='text',val='',extra='')=>`<label class="field">${esc(label)}${type==='area'?`<textarea required maxlength="8000" ${extra}>${esc(val)}</textarea>`:`<input required type="${type}" value="${esc(val)}" ${type==='number'?'min="0" step="any"':''} ${extra}>`}</label>`
 const jForm=(fields,action='jobCalculate',btnText='Calculate')=>`<form class="stack" onsubmit="event.preventDefault();${action}(this)">${fields}<button>${btnText}</button></form>`
@@ -300,6 +300,4 @@ render=function(){
  const avatar=$('.avatar');if(avatar)avatar.onclick=()=>showAccount('login')
  loadJobPane()
 }
-if(typeof location!=='undefined'&&location.hash==='#jobs')page='Jobs & exams'
-render()
 

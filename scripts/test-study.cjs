@@ -1,7 +1,7 @@
 const vm=require('node:vm'),fs=require('node:fs'),assert=require('node:assert/strict');
 const storage=new Map(),root={innerHTML:''};
 const ctx=vm.createContext({document:{documentElement:{dataset:{tier:'pro'}},querySelectorAll:()=>[],querySelector:s=>s==='#app'?root:null},localStorage:{getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,v)},window:{scrollTo:()=>{}},console,assert,root,setTimeout:()=>0,clearTimeout(){},setInterval:()=>1,clearInterval(){},fetch:()=>new Promise(()=>{}),URLSearchParams});
-for(let f of ['app','plus','bank','account','study','course','tools','labs','jobs'])vm.runInContext(fs.readFileSync('web/'+f+'.js','utf8'),ctx,{filename:f});
+for(let f of ['app','plus','bank','account','study','course','tools','labs','jobs','explore'])vm.runInContext(fs.readFileSync('web/'+f+'.js','utf8'),ctx,{filename:f});
 vm.runInContext(`
 for(const p of ['Landing','Dashboard','Mistake review','Placement calendar','Profile','Aptitude tests','Mock interviews','Coding lab','My progress','DSA library','Daily roadmap','Account','Reminders','Company prep']){page=p;render();assert.ok(root.innerHTML.length>150,p)}
 for(let [degree,rs] of Object.entries(roles)){for(const role of rs){state.role=role;state.degree=degree;state.minutes='30';assert.equal(tasks().reduce((a,t)=>a+parseInt(t[2]),0),30);startDrill();assert.equal(drill.entries.length,5);assert.equal(new Set(drill.entries.map(x=>x.id)).size,5);assert.ok(drill.entries.every(x=>!x.id.endsWith('--1')));endDrill()}}
@@ -69,11 +69,11 @@ go('My progress');assert(root.innerHTML.includes('5 of 5 labs completed'))
 console.log('All 25 labs, review states, completion gates, dashboard and progress passed.')
 `,ctx)
 vm.runInContext(`
-assert.equal(jobCatalog.length,144)
-assert.equal(new Set(jobCatalog.map(x=>x.name)).size,144)
+assert.equal(jobCatalog.length,180)
+assert.equal(new Set(jobCatalog.map(x=>x.name)).size,180)
 assert.equal(jobStates.length,23)
 assert.equal(privateSources.length,25)
-for(let i=0;i<144;i++){
+for(let i=0;i<180;i++){
  jobOpen(i)
  assert(root.innerHTML.includes(esc(jobCatalog[i].name)),jobCatalog[i].name)
  assert(!root.innerHTML.includes('https://undefined'))
@@ -83,5 +83,31 @@ assert(jobMath(118,[50000,2000,3000,1000]).includes('44,000'))
 assert(jobMath(120,[10,2,4,1]).includes('38 marks'))
 assert(dailySet().every(x=>x.options[x.key]===x.a))
 jobPin(7);jobsHome(-2);assert(root.innerHTML.includes('Insurance Jobs'))
-console.log('144 unique entries, saved filters, calculators and GK keys passed.')
+console.log('180 unique entries, saved filters, calculators and GK keys passed.')
+`,ctx)
+vm.runInContext(`
+assert.equal(extraJobs.length,36)
+assert.equal(jobCatalog[146].name,'NEET UG')
+assert.equal(jobCatalog[177].name,'1-on-1 Senior Mentor Calls (Paid)')
+assert.equal(jobCatalog[179].name,'60-Second Swipeable Job Feed')
+assert.equal(entranceDates[2].length,0)
+assert.equal(entranceDates[0].length,6)
+assert.equal(entranceDates[1][0],'2027-05-23')
+assert.equal(riskReview('Pay a registration fee and share an OTP via Telegram').length,3)
+assert.equal(riskReview('Please review the role description.').length,0)
+const rates=comparePay([900000,100000,50000,50,950000,0,0,0,1000000])
+assert.equal(rates[0][0],1050000)
+assert.equal(rates[0][1],rates[1][1])
+assert.equal(rates[0][3],'-10%')
+assert.throws(()=>comparePay([1,0,0,120,1,0,0,0,0]))
+const site=portfolioSource(['<img>','QA','Summary','Test','Project','javascript:alert(1)'])
+assert(site.includes('&lt;img&gt;')&&!site.includes('javascript:'))
+const samplePosting={c:'Example',r:'Developer',url:'https://example.org/role',date:''}
+assert(trackFeedCard(samplePosting));assert(!trackFeedCard(samplePosting))
+const count=state.jobs.length
+assert(trackFeedCard({...samplePosting,board:true,url:'https://example.org/jobs'}))
+assert.equal(state.jobs.length,count)
+assert(feedPage().includes('Saved search pages'))
+assert.equal(noticeCards(Date.parse('2030-01-01')).length,0)
+console.log('Entrance dates, offer screening, comparison, portfolio and feed checks passed.')
 `,ctx)

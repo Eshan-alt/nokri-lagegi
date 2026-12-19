@@ -24,9 +24,15 @@ The build creates dist/server/index.js from web assets and worker/index.js. Appl
 ## Features and operation
 
 - web/labs.js contains 25 case-based assignments and review criteria. Progress lives in the existing study record.
-- web/jobs.js contains 144 directory entries. Source links open external sites. The selected notices, calendar and rotating GK bank are curated. Update jobNotices, examDiary and dailyFacts when sources change. Expired notices disappear automatically.
+- web/jobs.js and web/explore.js contain 180 directory entries. Source links open external sites. The selected notices, calendar and rotating GK bank are curated. Update jobNotices, examDiary and dailyFacts when sources change. Expired notices disappear automatically.
 - Five different new signed-in registrations using a referral link unlock 30 days of Pro. Each further group of five extends access. Reload after an unlock. The Worker enforces entitlement on restricted materials.
 - The member forum supports replies, removal, reporting and hiding after three distinct reports. Operator IDs in JOB_ADMIN_IDS can moderate and view signed-in private requests at GET /api/jobs/admin. Service requests do not charge anyone or automatically publish listings.
 - Checkout, assisted submissions, employer publication and profile promotion need operator setup. Optional integrations remain inactive until configured. Keep all credentials in server secrets. Review provider budgets and privacy controls before activating AI.
 - The bundled PDF library was generated from pdf-lib 1.17.1. To regenerate, install that version locally without saving it and run node scripts/pdf-vendor.cjs. Licences are included in the generated file.
 - The PDF student guide covers the earlier study tools. The newer labs and job directory have instructions in the app.
+
+## Local opportunity tools
+
+The entrance exam section links JEE Main, JEE Advanced and NEET UG to their issuing authorities. Update entranceDates and programme links in web/explore.js when notices change. The salary tool compares annual cash against a user-entered median. The scam screen checks phrases locally and cannot verify an offer. Portfolio downloads are standalone HTML. Mentor requests do not book calls or take payments.
+
+The one-minute feed uses public Meesho postings from Lever, cached for ten minutes, alongside unexpired curated notices. If the board is unavailable, labelled search pages can be saved separately from applications. The development server supports this route without sign-in. Run npm test after building to exercise simulated feed responses and account permissions.

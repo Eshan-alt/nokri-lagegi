@@ -93,6 +93,7 @@ async function sendDailyReminders(env){
 }
 export default {async scheduled(event,env){await sendDailyReminders(env)},async fetch(req,env){
   const path=new URL(req.url).pathname;
+  if(path==='/api/public-jobs'&&req.method==='GET')return json(await publicJobs());
   if(path==='/api/reminders/run'&&req.method==='POST'){if(!env.REMINDER_SECRET||!constantEqual(req.headers.get('authorization'),'Bearer '+env.REMINDER_SECRET))return json({error:'Unauthorized'},401);return json(await sendDailyReminders(env));}
   if(path.startsWith('/api/')){try{return await api(req,env,path)}catch(err){console.error('Account API failed',err?.name);return json({error:'Account service is temporarily unavailable.'},503)}}
   const asset=Object.hasOwn(ASSETS,path)?ASSETS[path]:null;if(!asset)return new Response('Not found',{status:404});
@@ -153,7 +154,7 @@ async function jobsApi(req,env,path,user,row){
   if(!r.ok)return json({error:'AI service unavailable.'},503)
   return json({text:(await r.json()).output.flatMap(x=>x.content||[]).map(x=>x.text).filter(Boolean).join('\n')})
  }
- if(path!=='/api/jobs/post'||!['forum','Form assistance','Exam pack','Employer listing','Profile review'].includes(kind)||body.length<5||body.length>1200)return json({error:'Use 5–1,200 characters.'},400)
+ if(path!=='/api/jobs/post'||!['forum','Form assistance','Exam pack','Employer listing','Profile review','Mentor call'].includes(kind)||body.length<5||body.length>1200)return json({error:'Use 5–1,200 characters.'},400)
  if(kind==='Profile review'&&!premium(user,env))return json({error:'Pro required'},403)
  if(kind==='forum'&&/(https?:|www\.|@|\d{9})/i.test(body))return json({error:'Leave links and contact details out of discussions.'},400)
  if(parent&&(kind!=='forum'||!await q("SELECT id FROM job_posts WHERE id=? AND kind='forum' AND hidden=0 AND parent=''",String(parent)).first()))return json({error:'Question unavailable.'},400)
