@@ -10,6 +10,22 @@ for(let m of home.matchAll(/script src="([^"]+)"/g)){
  let body=await (await get('/'+m[1])).text();vm.runInContext(body,ctx,{filename:m[1]})
 }
 vm.runInContext(`
+assert.equal(careerPaths.length,16)
+assert.equal(Object.keys(pathCases).length,pro?16:0)
+go('Career paths')
+for(const p of careerPaths){
+ assert(jobCatalog.some(x=>x.name===p.job),p.job)
+ pathOpen=p.id
+ render()
+ assert.equal(root.innerHTML.includes('Compare your answer'),pro)
+ assert.equal(root.innerHTML.includes('View Pro options'),!pro)
+ for(let i=0;i<3;i++)markPath(p.id,i)
+ assert(root.innerHTML.includes('3/3'))
+ assert.equal(progressData().study.careerPaths[p.id],7)
+ markPath(p.id,0)
+ assert(root.innerHTML.includes('2/3'))
+}
+pathOpen=''
 assert.equal(coding.length,1029);assert.equal(coding.filter(x=>x.solution).length,pro?1029:4);assert.equal(apt.length,pro?225:10);assert.equal(Object.keys(reports).length,pro?16:0);
 for(let name of sections.flatMap(x=>x[1])){go(name);assert.ok(root.innerHTML.length>250,name);if(!pro&&gated.has(name))assert.ok(root.innerHTML.includes('Checkout'),name)}
 for(const i of [176,178]){jobOpen(i);assert.equal(root.innerHTML.includes("Unlock Pro with five referrals"),!pro)}

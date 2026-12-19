@@ -17,5 +17,6 @@ export function makeFree(assets){
  bank=cut(bank,'startExam=function','Object.assign(icons,', "function stopSpeaking(){}function externalPage(){return ''}function speakingPage(){return ''}\n");
  free['/plus.js']=plus;free['/bank.js']=bank;
  free['/app.js']=cut(assets['/app.js'].body,'function resumePage()', 'function companyPage()', "function resumePage(){return ''}\n");
+ free['/paths.js']=cut(assets['/paths.js'].body,'const pathCases =','let pathGroup','const pathCases = {};\n');
  return free
 }

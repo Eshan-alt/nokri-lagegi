@@ -56,3 +56,22 @@ body{font-family:'DM Sans',Arial,sans-serif;background:var(--bg)}button{font-wei
 .jobBoard{overflow-wrap:anywhere}.jobBoard h3{margin:24px 0 12px}.jobBoard h4{margin:10px 0;font-size:17px}.jobBoard .grid{gap:12px;margin:14px 0 24px}.jobBoard .card{padding:18px}.jobBoard small{color:#53695d;font-weight:600}.jobBoard p{white-space:pre-line;margin:10px 0 15px;color:#4c5e55}.jobBoard .stack{max-width:740px;margin:18px 0}.jobBoard .soft{margin:4px}.jobSection h3 small{font-size:13px;background:#e4ecdf;padding:3px 8px;border-radius:10px}.jobPick{display:flex;align-items:stretch;background:white;border:1px solid var(--line);border-radius:14px;overflow:hidden}.jobPick button{background:transparent;color:var(--deep);text-align:left;white-space:normal;font-size:15px;flex:1;padding:14px}.jobPick button:last-child{font-size:21px;flex:0 0 44px;padding:8px}.jobPick button:hover,.jobPick button[aria-pressed=true]{background:#e8f4ce}.jobPick button:focus-visible{outline-offset:-4px}.jobLink{display:inline-block;color:var(--green);background:#edf6ea;font-weight:600;font-size:14px;padding:10px;border-radius:10px;text-decoration:none;margin:4px 6px 4px 0;max-width:100%}.jobLink:hover{text-decoration:underline}.jobRow{display:flex;align-items:center;gap:16px;padding:12px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}.jobRow span{flex:1;min-width:140px}#jobStatus{font-weight:600;color:var(--green)}#jobThreads{margin:16px 0}#jobThreads .card{margin:12px 0}#jobThreads summary{cursor:pointer;color:var(--green)}
 @media print{body:has(.jobPrint) *{visibility:hidden}body:has(.jobPrint) .jobPrint,body:has(.jobPrint) .jobPrint *{visibility:visible}.jobPrint{position:absolute;inset:0;width:100%;height:auto;white-space:normal;overflow-wrap:anywhere}}
 .fastJobs{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;margin:0 0 20px}.fastJobs b{display:block;color:var(--deep);margin-bottom:6px}.fastJobs button{margin:3px 5px 3px 0!important}.fastJobs .lime{background:var(--accent);color:var(--deep)}.extraPanel{padding:18px;background:#f5f8f0;border-radius:15px;margin-top:18px}.extraPanel h3{margin-top:0}.extraPanel select,.extraPanel input{width:auto;max-width:100%}.extraPanel .actions{flex-wrap:wrap;margin-bottom:8px}#payResult{overflow:auto}#payResult table{border-collapse:collapse;width:100%;font-size:15px}#payResult td,#payResult th{padding:12px;border-bottom:1px solid var(--line);text-align:left}#payResult th{background:#eaf6e2}.swipeJob{touch-action:pan-y;user-select:none;background:var(--deep);color:white;max-width:570px;min-height:235px;border-radius:20px;padding:24px;margin:16px 0}.swipeJob h3{font-size:24px;line-height:1.35;color:white}.swipeJob p{color:#e1efda}.swipeJob b{color:var(--accent);font-size:22px}#quickFeed .actions{flex-wrap:wrap}
+
+.path-tabs{margin:16px 0;flex-wrap:wrap}
+.path-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr));gap:16px}
+.path-grid .path-card{display:flex;align-items:flex-start;flex-direction:column;white-space:normal;text-align:left;gap:8px;background:white;border:1px solid var(--line);color:var(--ink);padding:22px;border-radius:18px}
+.path-card small,.path-card b{color:var(--green);font-size:14px}
+.path-card strong{font:800 20px Manrope,sans-serif}
+.path-card span{font-weight:400;color:var(--muted);margin-bottom:14px}
+.path-card b{margin-top:auto}
+.path-grid .path-card:hover{background:#f3fae9;border-color:var(--green)}
+.path-detail{max-width:780px}
+.path-detail .card,.path-detail>button{margin-bottom:18px}
+.path-detail label{display:flex;gap:12px;align-items:start;padding:13px 0;border-bottom:1px solid var(--line);cursor:pointer;font-size:16px}
+.path-detail input[type=checkbox]{width:20px;height:20px;flex:none;margin:2px 0;accent-color:var(--green)}
+.path-detail progress{width:100%;accent-color:var(--green)}
+.path-detail summary{cursor:pointer;font-weight:700}
+.path-detail p,.path-detail .actions{margin-top:14px;margin-bottom:12px}
+.path-detail .path-pro{background:var(--deep);color:white}
+.path-detail .path-pro p{color:#edf5eb}
+.path-pro summary{color:var(--accent)}
