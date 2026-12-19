@@ -19,7 +19,7 @@ async function verifyCode(e){e.preventDefault();let m=$('#verifyMessage');try{aw
 const previousAccountRender=render;
 render=function(){if(page==='Account'){$('#app').innerHTML=accountPage();return}previousAccountRender();if(page==='Landing'){
 let top=$('.top');if(top){let last=top.lastElementChild;let right=document.createElement('div');right.className='top-actions';right.innerHTML=accountButton();last.replaceWith(right)}
-let hero=$('.hero');if(hero){let actions=hero.querySelector('.actions');if(actions){actions.innerHTML='<button onclick="showAccount(\'register\')">Create free account</button>'+btn('Explore 16 career paths','Career paths','ghost')}}
+let hero=$('.hero');if(hero){let actions=hero.querySelector('.actions');if(actions){actions.innerHTML='<button onclick="showAccount(\'register\')">Create free account</button>'+btn('Explore 56 career paths','Career paths','ghost')}}
 }else{let right=$('.barright');if(right){let item=right.querySelector('.avatar');if(item)item.onclick=()=>showAccount('login');let status=right.querySelector('.tag');if(status){status.textContent=account.registered?'Account active':'Practice mode';status.classList.toggle('account-active',account.registered)}let extra=document.createElement('button');extra.className='ghost small account-link';extra.textContent=account.registered?'Account':'Log in';extra.onclick=()=>showAccount('login');right.insertBefore(extra,item||null)}}
 };loadAccount();render();
 state.year??='3rd year';state.emailReminders??=false;state.popupReminders??=true;

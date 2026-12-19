@@ -75,3 +75,25 @@ body{font-family:'DM Sans',Arial,sans-serif;background:var(--bg)}button{font-wei
 .path-detail .path-pro{background:var(--deep);color:white}
 .path-detail .path-pro p{color:#edf5eb}
 .path-pro summary{color:var(--accent)}
+
+.path-overview{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:16px 0}
+.path-overview>div{padding:14px 18px;background:#fff;border:1px solid var(--line);border-radius:14px;display:flex;flex-direction:column}
+.path-overview strong{font:800 28px Manrope,sans-serif;color:var(--deep)}
+.path-overview span{color:var(--muted);font-size:14px}
+.path-controls{display:grid;grid-template-columns:minmax(180px,2fr) repeat(2,minmax(140px,1fr)) auto;gap:12px;align-items:end;margin:18px 0}
+.path-controls label{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:700;min-width:0}
+.path-controls input,.path-controls select,.path-draft{background:white;color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px 12px;width:100%;min-width:0}
+.path-controls button{white-space:nowrap}
+.path-results-count,.path-draft-status{font-size:14px;color:var(--muted)}
+.path-grid .path-card{padding:14px;gap:4px;position:relative;cursor:default}
+.path-grid .path-card:hover{background:white;border-color:var(--line)}
+.path-card .path-save{align-self:flex-end;font-size:14px;padding:6px 10px;min-height:36px}
+.path-card .path-open{display:flex;align-items:flex-start;flex-direction:column;padding:8px;background:transparent;color:var(--ink);text-align:left;white-space:normal;width:100%;flex:1;gap:9px;border:0;border-radius:10px}
+.path-card .path-open:hover{background:#f3fae9}
+.path-card .path-open b{margin-top:auto}
+.path-empty{grid-column:1/-1;padding:16px}
+.path-detail label.path-draft-label{border:0;padding-bottom:6px;font-weight:700}
+.path-draft{display:block;resize:vertical}
+.path-detail .path-draft-status{margin:6px 0}
+@media(max-width:960px){.path-controls{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:550px){.path-overview{grid-template-columns:repeat(2,minmax(0,1fr))}.path-controls{grid-template-columns:1fr}.path-overview>div{padding:12px}}

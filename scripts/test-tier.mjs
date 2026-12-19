@@ -10,11 +10,26 @@ for(let m of home.matchAll(/script src="([^"]+)"/g)){
  let body=await (await get('/'+m[1])).text();vm.runInContext(body,ctx,{filename:m[1]})
 }
 vm.runInContext(`
-assert.equal(careerPaths.length,16)
-assert.equal(Object.keys(pathCases).length,pro?16:0)
+assert.equal(careerPaths.length,56)
+assert.equal(Object.keys(pathCases).length,pro?56:0)
+assert.equal(new Set(careerPaths.map(p=>p.id)).size,56)
+assert.equal(new Set(careerPaths.map(p=>p.name)).size,56)
+assert.equal(new Set(careerPaths.map(p=>p.group)).size,10)
 go('Career paths')
+assert(root.innerHTML.includes('56 of 56 career paths'))
+pathQuery='frontend';assert.deepEqual(matchingPaths().map(p=>p.id).join(','),'frontend')
+pathQuery='';pathGroup='Government & exams';assert.equal(matchingPaths().length,6)
+pathGroup='All';pathFilter='Saved';assert.equal(matchingPaths().length,0)
+togglePath('frontend');assert.equal(matchingPaths()[0].id,'frontend')
+assert(progressData().study.savedCareerPaths.includes('frontend'))
+togglePath('frontend');assert.equal(matchingPaths().length,0)
+pathFilter='All';pathQuery='no matching career';assert.equal(matchingPaths().length,0)
+pathQuery=''
 for(const p of careerPaths){
  assert(jobCatalog.some(x=>x.name===p.job),p.job)
+ assert.equal(p.tasks.length,3)
+ assert.equal(new Set(p.tasks).size,3)
+ if(pro)assert.equal(pathCases[p.id].length,2)
  pathOpen=p.id
  render()
  assert.equal(root.innerHTML.includes('Compare your answer'),pro)
@@ -25,7 +40,14 @@ for(const p of careerPaths){
  markPath(p.id,0)
  assert(root.innerHTML.includes('2/3'))
 }
-pathOpen=''
+pathOpen='frontend';savePathDraft('frontend','<script>test</script>');render()
+assert(root.innerHTML.includes('&lt;script&gt;test&lt;/script&gt;'))
+assert.equal(progressData().study.careerDrafts.frontend,'<script>test</script>')
+savePathDraft('frontend','x'.repeat(2000));assert.equal(pathDrafts().frontend.length,1000)
+savePathDraft('frontend','');assert.equal(pathDrafts().frontend,undefined)
+pathOpen='';pathFilter='In progress';assert.equal(matchingPaths().length,56)
+markPath('frontend',0);pathFilter='Completed';assert.equal(matchingPaths().length,1)
+pathFilter='All'
 assert.equal(coding.length,1029);assert.equal(coding.filter(x=>x.solution).length,pro?1029:4);assert.equal(apt.length,pro?225:10);assert.equal(Object.keys(reports).length,pro?16:0);
 for(let name of sections.flatMap(x=>x[1])){go(name);assert.ok(root.innerHTML.length>250,name);if(!pro&&gated.has(name))assert.ok(root.innerHTML.includes('Checkout'),name)}
 for(const i of [176,178]){jobOpen(i);assert.equal(root.innerHTML.includes("Unlock Pro with five referrals"),!pro)}

@@ -36,3 +36,9 @@ The build creates dist/server/index.js from web assets and worker/index.js. Appl
 The entrance exam section links JEE Main, JEE Advanced and NEET UG to their issuing authorities. Update entranceDates and programme links in web/explore.js when notices change. The salary tool compares annual cash against a user-entered median. The scam screen checks phrases locally and cannot verify an offer. Portfolio downloads are standalone HTML. Mentor requests do not book calls or take payments.
 
 The one-minute feed uses public Meesho postings from Lever, cached for ten minutes, alongside unexpired curated notices. If the board is unavailable, labelled search pages can be saved separately from applications. The development server supports this route without sign-in. Run npm test after building to exercise simulated feed responses and account permissions.
+
+## Career path directory
+
+The catalogue includes 56 career paths across 10 categories: first jobs, vocational training, graduate roles, flexible work, technology, engineering, business and finance, creative and media, government exams, and health and science. Each path has three free preparation tasks, an interview warm-up, saved drafts and a related job-directory link. Users can search, shortlist and filter by progress. The hosted build serves 56 additional case exercises and worked answers only to entitled Pro accounts.
+
+Share the catalogue with `/#career-paths` or a particular path with `/#career-paths/frontend`. Exercises use fictional samples and do not promise employment, credentials or exam outcomes.
