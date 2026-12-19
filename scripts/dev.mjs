@@ -1,0 +1,5 @@
+import {createServer} from 'node:http';
+import {readFile} from 'node:fs/promises';
+import {resolve} from 'node:path';
+const pi=process.argv.indexOf('--port');const port=Number(pi>=0?process.argv[pi+1]:process.env.PORT||4173);const types={'.pdf':'application/pdf','.html':'text/html','.css':'text/css','.js':'text/javascript'};
+createServer(async(req,res)=>{const path=new URL(req.url,'http://localhost').pathname;if(path.startsWith('/api/')){res.writeHead(path==='/api/account'?200:401,{'Content-Type':'application/json'});res.end(JSON.stringify({signedIn:false,mailConfigured:false,error:'Hosted sign-in is available on the deployed website.'}));return}const file=path==='/'?'index.html':path.slice(1);if(!/^[a-zA-Z0-9.-]+$/.test(file)){res.writeHead(404);res.end();return}try{const b=await readFile(resolve(import.meta.dirname,'../web',file));res.writeHead(200,{'Content-Type':types[file.slice(file.lastIndexOf('.'))]||'text/plain'});res.end(b)}catch{res.writeHead(404);res.end('Not found')}}).listen(port,'0.0.0.0');

@@ -1,0 +1,32 @@
+# Nokri Lagegi
+
+[Website](https://nokri-lagegi.gargeshan17.chatgpt.site) · [Jobs and exams](https://nokri-lagegi.gargeshan17.chatgpt.site/#jobs)
+
+A placement preparation site with role-based study plans, coding and aptitude practice, 100 career tools, 25 skill labs and a searchable jobs and exams directory.
+
+## Run locally
+
+Use Node.js 22.13+ or 24. The browser PDF library is included. No package installation is required for normal builds.
+
+```sh
+npm run dev
+```
+
+Visit http://localhost:4173. Local development supports guest practice. The hosted Worker provides account and database functionality.
+
+```sh
+npm run build
+npm test
+```
+
+The build creates dist/server/index.js from web assets and worker/index.js. Apply drizzle migrations in numeric order to the D1 binding DB. The hosted identity gateway must supply authenticated user headers and strip client-supplied identities. Never expose a raw Worker that trusts arbitrary inbound identity headers.
+
+## Features and operation
+
+- web/labs.js contains 25 case-based assignments and review criteria. Progress lives in the existing study record.
+- web/jobs.js contains 144 directory entries. Source links open external sites. The selected notices, calendar and rotating GK bank are curated. Update jobNotices, examDiary and dailyFacts when sources change. Expired notices disappear automatically.
+- Five different new signed-in registrations using a referral link unlock 30 days of Pro. Each further group of five extends access. Reload after an unlock. The Worker enforces entitlement on restricted materials.
+- The member forum supports replies, removal, reporting and hiding after three distinct reports. Operator IDs in JOB_ADMIN_IDS can moderate and view signed-in private requests at GET /api/jobs/admin. Service requests do not charge anyone or automatically publish listings.
+- Checkout, assisted submissions, employer publication and profile promotion need operator setup. Optional integrations remain inactive until configured. Keep all credentials in server secrets. Review provider budgets and privacy controls before activating AI.
+- The bundled PDF library was generated from pdf-lib 1.17.1. To regenerate, install that version locally without saving it and run node scripts/pdf-vendor.cjs. Licences are included in the generated file.
+- The PDF student guide covers the earlier study tools. The newer labs and job directory have instructions in the app.
