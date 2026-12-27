@@ -80,7 +80,7 @@ function jobSources(x,i){
 function jobHub(){
  if(jobSelected<0){
  const filters=[[-1,'All'],[-2,'Saved'],...jobGroups.map(([n],i)=>[i,n])]
- return title('Jobs & exams','Browse jobs, exam notices and tools for students across India.',jobBtn('Invite friends','jobOpen(143)'))+`<div class="jobBoard">${opportunityShortcuts()}<div class="kitHeader"><input type="search" aria-label="Search jobs and exams" placeholder="Search JEE, NEET, PMIS, jobs, salaries…" value="${esc(jobsQuery)}" oninput="jobsQuery=this.value;document.getElementById('jobItems').innerHTML=jobsList()"><div class="chiprow">${filters.map(([g,n])=>jobBtn(n,'jobsGroup='+g+';render()','chip '+(jobsGroup===g?'on':''))).join('')}</div></div>${jobsGroup===-1&&!jobsQuery?jobNoticesView():''}<div id="jobItems">${jobsList()}</div></div>`
+ return title('Jobs & exams','Find jobs, notices and tools for students and graduates in India.',jobBtn('Invite friends','jobOpen(143)'))+`<div class="jobBoard">${opportunityShortcuts()}<div class="kitHeader"><input type="search" aria-label="Search jobs and exams" placeholder="Search JEE, NEET, PMIS, jobs, salaries…" value="${esc(jobsQuery)}" oninput="jobsQuery=this.value;document.getElementById('jobItems').innerHTML=jobsList()"><div class="chiprow">${filters.map(([g,n])=>jobBtn(n,'jobsGroup='+g+';render()','chip '+(jobsGroup===g?'on':''))).join('')}</div></div>${jobsGroup===-1&&!jobsQuery?jobNoticesView():''}<div id="jobItems">${jobsList()}</div></div>`
  }
  const i=jobSelected,x=jobCatalog[i]
  return title(esc(x.name),esc(x.group),jobBtn('Back to directory','jobSelected=-1;render()','ghost small'))+`<section class="card jobBoard" id="jobDetail">${i<115?jobSources(x,i):i<127?jobTools(i):i<144?jobService(i):opportunityPage(i)}<p role="status" id="jobStatus"></p></section>`
@@ -255,7 +255,7 @@ async function jobAI(f){
 
 function jobService(i){
  if(i===143)return '<h3>Invite five friends for 30 days of Pro</h3><p>Each new account must open your link and complete registration in the same browser. Existing accounts and self-referrals do not count. Every five successful referrals add 30 days.</p>'+(account.registered?'<div id="jobThreads"></div>':jobRegister())
- if(i<140&&!hasPro)return '<h3>Placement Pro</h3><p>Unlock Pro with five referrals. Paid checkout is inactive. Channel alerts, recruiter listings, AI and profile promotion depend on provider setup.</p>'+jobBtn('Invite friends','jobOpen(143)')+jobNavigate('Subscription')
+ if(i<140&&!hasPro)return '<h3>Placement Pro</h3><p>Unlock Pro with five referrals. Channel alerts, recruiter listings, AI and profile promotion depend on provider setup.</p>'+jobBtn('Invite friends','jobOpen(143)')+jobNavigate('Subscription')
  if(jobKinds[i]){
  const fields={138:['Profile link and public achievements'],140:['Exam name','Which step do you need help with?'],141:['Exam and year','Subjects requested'],142:['Employer','Role and location','Official careers URL','Qualifications and deadline']}
  return '<p>Private request only. No payment, publication, verification or fulfilment is automatic. Service delivery is pending operator setup. Do not share credentials, identity documents or payment information.</p>'+(i===141?linkJob(upPapers,'Free UPSC papers')+linkJob(gatePapers,'Free GATE papers'):i===140?jobBtn('Prepare photo','jobOpen(116)')+jobBtn('Check age','jobOpen(115)'):'')+(account.registered?jForm(fields[i].map(s=>jField(s,s.includes('URL')?'url':'text','','maxlength="280"')).join(''),'jobPost','Save request')+'<div id="jobThreads"></div>':jobRegister())

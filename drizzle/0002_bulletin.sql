@@ -1,0 +1,5 @@
+CREATE TABLE IF NOT EXISTS public_bulletin (
+ id INTEGER PRIMARY KEY CHECK(id=1),
+ body TEXT NOT NULL,
+ checked INTEGER NOT NULL
+);

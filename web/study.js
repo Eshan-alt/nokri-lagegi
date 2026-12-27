@@ -59,9 +59,9 @@ const studyExam=finishExam;finishExam=function(){if(quiz.done)return;quiz.q.forE
 const studyExamPage=timedExam;timedExam=function(){return studyExamPage()+(quiz.done?'<div class="stack" style="margin-top:20px">'+feedbackRows(quiz.q.map(q=>({q})),quiz.answers)+'</div>':'')};
 function calendarData(){return [...studyData().events.map((x,i)=>({...x,idx:i})),...state.jobs.filter(j=>j.date&&!['Rejected','Offer'].includes(j.status)).map(j=>({company:j.c,label:j.r+' · Application deadline',date:j.date}))].sort((a,b)=>a.date.localeCompare(b.date))}
 function dayLabel(date){let n=Math.round((Date.parse(date)-Date.parse(today()))/86400000);return n<0?'Past':n===0?'Today':n===1?'Tomorrow':'In '+n+' days'}
-function eventLine(e,i){return '<div class="event-line"><div><b>'+esc(e.company)+'</b><p>'+esc(e.label)+' · '+esc(e.date)+'</p></div><div class="event-actions"><span class="tag">'+dayLabel(e.date)+'</span><button class="ghost small" onclick="exportDay('+i+')">Calendar file</button>'+(e.idx!=null?'<button class="ghost small" onclick="studyData().events.splice('+e.idx+',1);save();render()">Remove</button>':btn('Edit application','Application tracker','ghost small'))+'</div></div>'}
-function calendarPage(){let days=calendarData();return title('Placement calendar','Track interviews, assessments and application deadlines together.')+
- '<form class="card formgrid" onsubmit="addDay(event)"><label class="field">Employer<input id="employer" required maxlength="90" placeholder="Company name"></label><label class="field">Round<select id="eventRound"><option>Online assessment</option><option>Technical interview</option><option>HR interview</option><option>Group discussion</option><option>Case interview</option><option>Application deadline</option><option>Campus drive</option></select></label><label class="field">Date<input required id="eventDate" type="date" min="'+today()+'"></label><button style="align-self:end">Add to calendar</button></form><div class="card" style="margin-top:20px"><h3>Upcoming</h3>'+ (days.map((e,i)=>e.date>=today()?eventLine(e,i):'').join('')||'<p>No upcoming events. Application deadlines appear here automatically.</p>')+'</div>'+(days.some(e=>e.date<today())?'<details class="card"><summary>Past dates</summary>'+days.map((e,i)=>e.date<today()?eventLine(e,i):'').join('')+'</details>':'')}
+function eventLine(e,i){return '<div class="event-line"><div><b>'+esc(e.company)+'</b><p>'+esc(e.label)+' · '+esc(e.date)+'</p></div><div class="event-actions"><span class="tag">'+dayLabel(e.date)+'</span><button class="ghost small" onclick="exportDay('+i+')">Calendar file</button>'+(e.idx!=null?'<button class="ghost small" onclick="removePlanEvent('+e.idx+')">Remove</button>':btn('Edit application','Application tracker','ghost small'))+'</div></div>'}
+function calendarPage(){let days=calendarData();return title('Placement calendar','Track interviews, exams, follow-ups and application deadlines together.')+
+ '<form class="card formgrid" onsubmit="addDay(event)"><label class="field">Employer or exam<input id="employer" required maxlength="90" placeholder="Company or exam"></label><label class="field">Event<select id="eventRound"><option>Written exam</option><option>Admit card</option><option>Result check</option><option>Follow-up</option><option>Online assessment</option><option>Technical interview</option><option>HR interview</option><option>Group discussion</option><option>Case interview</option><option>Application deadline</option><option>Campus drive</option></select></label><label class="field">Date<input required id="eventDate" type="date" min="'+today()+'"></label><button style="align-self:end">Add to calendar</button></form><div class="card" style="margin-top:20px"><h3>Upcoming</h3>'+ (days.map((e,i)=>e.date>=today()?eventLine(e,i):'').join('')||'<p>No upcoming events. Application deadlines appear here automatically.</p>')+'</div>'+(days.some(e=>e.date<today())?'<details class="card"><summary>Past dates</summary>'+days.map((e,i)=>e.date<today()?eventLine(e,i):'').join('')+'</details>':'')}
 function addDay(e){e.preventDefault();let company=$('#employer').value.trim();if(!company)return toast('Enter an employer name.');studyData().events.push({company,date:$('#eventDate').value,label:$('#eventRound').value});save();render()}
 function exportDay(i){
  const e=calendarData()[i];const clean=s=>s.replace(/[\r\n]/g,' ').replace(/[\\;,]/g,c=>'\\'+c);
@@ -111,26 +111,20 @@ render=function(){
  const avatar=$('.avatar');if(avatar){avatar.onclick=()=>showAccount('login');avatar.setAttribute('aria-label','My account')}
  const side=$('#side');if(side){const active=side.querySelector('.active');if(active&&active.offsetTop>side.clientHeight-70)side.scrollTop=active.offsetTop-side.clientHeight/2}
 };
-const oldLanding=landing;landing=function(){let html=oldLanding();return html.replace('Make today count.','Your five-minute sprint').replace('Software developer · daily preparation','Software development · sample study plan').replace('Prepare for the job you deserve. Build skills, practise interviews and stay on track with a personalized placement preparation platform.','Choose your degree and target role. Try a five-minute quiz, revisit missed questions and track your next interview.').replace('DSA practice','Daily sprint').replace('Arrays &amp; hashing','Aptitude &amp; role practice').replace('Resume review','Mistake review').replace('Target your next role','Revisit missed questions').replace('<div class="cover">','<div class="quick-entry"><div><h3>Try a five-minute placement quiz</h3><p>Get explanations for every answer. No registration required.</p></div><button onclick="startDrill()">Try the sprint</button></div><div class="cover">')};
-render();
 const hasPro=document.documentElement.dataset.tier==='pro';
 const gated=new Set(['Company prep','Speaking test','Assessments','Question bank','Communication lab','External problems','Resume checker','Weekly test']);
 function lockMark(){return '<i aria-label="Premium only" class="prolock"></i>'}
-function lockScreen(label){
- const request=account.registered?(state.proInterest?'<p class="feedback">Saved your interest. No charge has been made.</p>':'<button onclick="state.proInterest=true;save();render()">Register interest</button>'):'<button onclick="showAccount(\'register\')">Create a free account</button>';
- return '<section class="card premium-panel"><span class="tag">'+lockMark()+' Placement Pro</span><h2>'+esc(label)+'</h2><p>Unlock 56 advanced portfolio projects, worked interview cases, the full question bank, weekly assessments, speaking tests, company packs and resume checks.</p><div class="price">₹499 <span>/ month</span></div><p>Checkout is coming soon. Registering interest does not start a subscription.</p><div class="actions">'+request+btn('Continue free','Dashboard','ghost')+'</div></section>'
-}
+function lockScreen(label){return typeof premiumPanel==='function'?premiumPanel(label):'<section>Placement Pro</section>'}
 let gateLabel='Upgrade to Placement Pro';
 function gate(label){gateLabel=label;page='Premium';modal='';render();window.scrollTo(0,0)}
 showUpgrade=()=>gate('Get Placement Pro');
-pricing=function(){return '<div class="pricing"><div class="card pricecard"><h3>Free</h3><div class="price">₹0</div><ul><li>56 career paths, 168 skill lessons and 224 quiz questions</li><li>Daily sprint and 3-question daily test</li><li>4 coding problems and 10 aptitude questions</li><li>Resume builder and PDF export</li><li>HR interview, calendar and mistake review</li></ul>'+btn('Open dashboard','Dashboard','ghost')+'</div><div class="card pricecard pro"><h3>Placement Pro</h3><div class="price">₹499 <span>/month</span></div><ul><li>56 interview cases with worked answers and 56 advanced portfolio projects</li><li>All 1,029 coding exercises</li><li>Daily 10 and weekly 25-question tests</li><li>Company prep and interview rounds</li><li>Speaking tests and resume feedback</li></ul>'+(hasPro?btn('Premium active','Dashboard','lime'):'<button class="lime" onclick="showUpgrade()">Explore Premium</button><p style="margin-top:10px">Paid checkout is not active yet.</p>')+'</div></div>'}
 const tierGo=go;go=function(p){if(!hasPro&&gated.has(p))return gate(p);tierGo(p)};
 const tierRows=dsaRows;dsaRows=function(){return hasPro?tierRows():tierRows().replace(/onclick="dsaDetail=(\d+);render\(\)"><b>/g,(m,n)=>Number(n)<4?m:'onclick="gate(\'Premium coding exercise\')"><b>'+lockMark()+' ')};
 const tierInterview=startInterview;startInterview=function(kind){if(!hasPro&&kind!=='HR')return gate(kind+' interview');tierInterview(kind)};
 const tierShell=shell;shell=function(body){
  let html=tierShell(body);
  for(let name of gated)if(!hasPro)html=html.replace('>'+name+'</button>','>'+name+' '+lockMark()+'</button>');
- if(hasPro)html=html.replace('Plan your next career move for ₹499/month.','All practice tools unlocked.').replace('View plans','Manage plan');
+ if(hasPro)html=html.replace('Prepare for your next role with 30 days of Pro.','All practice tools unlocked.').replace('View plans','Manage plan');
  return html
 };
 const tierTask=tasks;tasks=function(){
@@ -150,3 +144,10 @@ const tierRender=render;render=function(){
  const label=$('.barright .tag');if(label)label.textContent=hasPro?'Premium':'Free plan'
 };
 render();
+
+function removePlanEvent(index){
+ const data=studyData(),event=data.events[index]
+ if(!event)return
+ if(event.examIndex!=null&&data.examPlans?.[event.examIndex])delete data.examPlans[event.examIndex].date
+ data.events.splice(index,1);save();render()
+}

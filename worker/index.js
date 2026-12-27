@@ -8,7 +8,7 @@ function identity(req){
  return {id,email,fullName};
 }
 function premium(reqUser,env){return !!reqUser&&(reqUser.reward===true||String(env.PREMIUM_USER_IDS||'').split(',').map(x=>x.trim()).includes(reqUser.id))}
-function publicAccount(row,user,env){return {premium:premium(user,env),signedIn:true,email:user.email,fullName:user.fullName,registered:!!row,emailVerified:!!row&&row.verified_email===user.email,mailConfigured:!!env.RESEND_API_KEY&&!!env.EMAIL_FROM,profile:row?JSON.parse(row.profile_json):null,progress:row?JSON.parse(row.progress_json):null,updatedAt:row?.updated_at||null}}
+function publicAccount(row,user,env){return {billing:billingConfig(env),proUntil:user.proUntil||null,premium:premium(user,env),signedIn:true,email:user.email,fullName:user.fullName,registered:!!row,emailVerified:!!row&&row.verified_email===user.email,mailConfigured:!!env.RESEND_API_KEY&&!!env.EMAIL_FROM,profile:row?JSON.parse(row.profile_json):null,progress:row?JSON.parse(row.progress_json):null,updatedAt:row?.updated_at||null}}
 async function digest(env,user,nonce,code){const key=await crypto.subtle.importKey('raw',new TextEncoder().encode(env.RESEND_API_KEY),{name:'HMAC',hash:'SHA-256'},false,['sign']);const hash=await crypto.subtle.sign('HMAC',key,new TextEncoder().encode(user.id+'\0'+user.email+'\0'+nonce+'\0'+code));return Array.from(new Uint8Array(hash)).map(x=>x.toString(16).padStart(2,'0')).join('')}
 function constantEqual(a,b){if(typeof a!=='string'||typeof b!=='string'||a.length!==b.length)return false;let n=0;for(let i=0;i<a.length;i++)n|=a.charCodeAt(i)^b.charCodeAt(i);return n===0}
 function randomCode(){let n;do{n=crypto.getRandomValues(new Uint32Array(1))[0]}while(n>=4294000000);return String(n%1000000).padStart(6,'0')}
@@ -26,7 +26,7 @@ async function codeforcesCatalog(){
 async function api(req,env,path){
  if(path==='/api/catalog/codeforces'&&req.method==='GET')return premium(await withInvite(identity(req),env),env)?codeforcesCatalog():json({error:'Premium access required.'},403);
  const user=await withInvite(identity(req),env);
- if(!user)return json({signedIn:false,mailConfigured:!!env.RESEND_API_KEY&&!!env.EMAIL_FROM,error:'Sign in to manage your account.'},path==='/api/account'&&req.method==='GET'?200:401);
+ if(!user)return json({billing:billingConfig(env),signedIn:false,mailConfigured:!!env.RESEND_API_KEY&&!!env.EMAIL_FROM,error:'Sign in to manage your account.'},path==='/api/account'&&req.method==='GET'?200:401);
  if(!env.DB)return json({error:'Account storage is currently unavailable.',signedIn:true,email:user.email,fullName:user.fullName},503);
  if(req.method!=='GET'&&req.headers.get('origin')!==new URL(req.url).origin)return json({error:'Request origin not allowed.'},403);
  const row=await env.DB.prepare('SELECT * FROM student_accounts WHERE user_id = ?').bind(user.id).first();
@@ -42,6 +42,8 @@ async function api(req,env,path){
    return json(publicAccount(saved,user,env));
  }
  if(!row)return json({error:'Complete registration first.'},409);
+ if(path==='/api/billing/checkout'&&req.method==='POST')return newCheckout(req,env,user)
+ if(path==='/api/billing/status'&&req.method==='POST')return paymentStatus(env,user)
  if(path.startsWith('/api/jobs/'))return jobsApi(req,env,path,user,row);
  if(path==='/api/account/progress'&&req.method==='PUT'){
    const input=await parseBody(req),profile=safeProfile(input?.profile),progress=safeProgress(input?.progress);
@@ -78,14 +80,15 @@ async function api(req,env,path){
  return json({error:'Not found'},404)
 }
 async function sendDailyReminders(env){
- if(!env.DB||!env.RESEND_API_KEY||!env.EMAIL_FROM)return {sent:0,configured:false};
+ if(!env.DB||!env.RESEND_API_KEY||!env.EMAIL_FROM||!env.SITE_ORIGIN)return {sent:0,configured:false};
  const now=new Date(),day=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Kolkata',year:'numeric',month:'2-digit',day:'2-digit'}).format(now);
  const rows=await env.DB.prepare("SELECT user_id,email,profile_json,progress_json FROM student_accounts WHERE verified_email=email AND json_extract(profile_json,'$.emailReminders')=1 AND reminder_day<>? LIMIT 100").bind(day).all();
  let sent=0;
  for(const row of rows.results||[]){
   const p=JSON.parse(row.profile_json), progress=JSON.parse(row.progress_json), done=(progress.tasks?.[day]||[]).filter(Boolean).length;
   if(done>=4){await env.DB.prepare('UPDATE student_accounts SET reminder_day=? WHERE user_id=?').bind(day,row.user_id).run();continue}
-  const body='Hi '+p.name+', your '+p.degree+' placement preparation plan is ready. Study goal: '+p.minutes+' minutes. Complete your aptitude practice, role practice, mock interview and resume or company review. Visit Nokri Lagegi to continue: '+(env.SITE_ORIGIN||'https://nokri-lagegi.gargeshan17.chatgpt.site')+'. To unsubscribe, open Reminders and turn off email reminders.';
+  const focus=['Review your target role, practise your interview and update your resume.','Check your exam notices, take a practice set and review missed answers.','Review your target skills, shortlist openings and follow up on applications.'][progress.study?.goal]||'Open your study plan to see today’s tasks.'
+  const body='Hi '+p.name+', your '+p.degree+' placement preparation plan is ready. Study goal: '+p.minutes+' minutes. '+focus+' Visit Nokri Lagegi to continue: '+env.SITE_ORIGIN+'. To unsubscribe, open Reminders and turn off email reminders.';
   try{const r=await fetch('https://api.resend.com/emails',{method:'POST',headers:{Authorization:'Bearer '+env.RESEND_API_KEY,'Content-Type':'application/json','Idempotency-Key':'nokri-reminder-'+row.user_id+'-'+day},body:JSON.stringify({from:env.EMAIL_FROM,to:[row.email],subject:'Your daily Nokri Lagegi placement plan',text:body})});
   if(r.ok){await env.DB.prepare('UPDATE student_accounts SET reminder_day=? WHERE user_id=?').bind(day,row.user_id).run();sent++}}catch{}
  }
@@ -93,15 +96,34 @@ async function sendDailyReminders(env){
 }
 export default {async scheduled(event,env){await sendDailyReminders(env)},async fetch(req,env){
   const path=new URL(req.url).pathname;
+  if(path==='/api/billing/webhook'&&req.method==='POST'){
+   try{return await paymentHook(req,env)}catch{return json({error:'Payment event unavailable'},503)}
+  }
+  if(path==='/api/brief'&&req.method==='GET')return json(await dailyBrief(env.DB));
+  if(path==='/api/health'&&req.method==='GET'){
+   try{
+    if(!env.DB)throw Error()
+    await env.DB.prepare('SELECT 1 FROM student_accounts LIMIT 1').first()
+    return json({ready:true})
+   }catch{return json({ready:false},503)}
+  }
   if(path==='/api/public-jobs'&&req.method==='GET')return json(await publicJobs());
   if(path==='/api/reminders/run'&&req.method==='POST'){if(!env.REMINDER_SECRET||!constantEqual(req.headers.get('authorization'),'Bearer '+env.REMINDER_SECRET))return json({error:'Unauthorized'},401);return json(await sendDailyReminders(env));}
   if(path.startsWith('/api/')){try{return await api(req,env,path)}catch(err){console.error('Account API failed',err?.name);return json({error:'Account service is temporarily unavailable.'},503)}}
   const asset=Object.hasOwn(ASSETS,path)?ASSETS[path]:null;if(!asset)return new Response('Not found',{status:404});
   if(path==='/guide.pdf')return new Response(Uint8Array.from(atob(asset.body),c=>c.charCodeAt(0)),{headers:{'Content-Type':asset.type,'Content-Disposition':'attachment; filename="Nokri_Lagegi_User_Guide.pdf"','Cache-Control':'public, max-age=900'}});
-  const paid=(!Object.hasOwn(FREE,path)&&path!=='/')?false:premium(await withInvite(identity(req),env),env);
+  if(!['GET','HEAD'].includes(req.method))return new Response(null,{status:405,headers:{Allow:'GET, HEAD'}})
+  const shared=path!=='/'&&!Object.hasOwn(FREE,path)
+  if(shared&&asset.etag){
+   const headers={'Content-Type':asset.type,'Cache-Control':'private, no-cache','ETag':asset.etag,'X-Content-Type-Options':'nosniff'}
+   if(req.headers.get('if-none-match')===asset.etag)return new Response(null,{status:304,headers})
+   return new Response(req.method==='HEAD'?null:asset.body,{headers})
+  }
+  let paid=false
+  try{paid=premium(await withInvite(identity(req),env),env)}catch{console.warn('Serving free content while entitlement lookup is unavailable.')}
   let body=(!paid&&Object.hasOwn(FREE,path))?FREE[path]:asset.body;
   if(path==='/')body=body.replace('<html lang="en">','<html lang="en" data-tier="'+(paid?'pro':'free')+'">');
-  return new Response(body,{headers:{'Content-Type':asset.type,'Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff','Referrer-Policy':'strict-origin-when-cross-origin'}});
+  return new Response(req.method==='HEAD'?null:body,{headers:{'Permissions-Policy':'camera=(), geolocation=(), microphone=(self)','Content-Type':asset.type,'Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff','Referrer-Policy':'strict-origin-when-cross-origin'}});
 }};
 
 async function inviteInfo(user,env){
@@ -112,7 +134,17 @@ async function inviteInfo(user,env){
  return {count:uses.results.length,until}
 }
 async function withInvite(user,env){
- if(user&&!premium(user,env)&&env.DB)user.reward=(await inviteInfo(user,env)).until>Date.now()
+ if(user&&!premium(user,env)&&env.DB){
+  // Stack referral and paid days in receipt order. A refunded pass contributes zero days.
+  const rewards=await env.DB.prepare('SELECT joined FROM invite_uses WHERE owner=? ORDER BY joined').bind(user.id).all()
+  const earned=rewards.results.filter((_,i)=>i%5===4).map(x=>x.joined)
+  if(env.CHECKOUT_MODE||env.RETAIN_PAID_ACCESS==='1'){
+   const paid=await env.DB.prepare('SELECT paid_at FROM access_orders WHERE owner=? AND mode=? AND paid_at IS NOT NULL AND reversed=0').bind(user.id,env.CHECKOUT_MODE==='test'?'test':'live').all()
+   earned.push(...paid.results.map(x=>x.paid_at))
+  }
+  user.proUntil=earned.sort((a,b)=>a-b).reduce((end,t)=>Math.max(end,t)+30*86400000,0)
+  user.reward=user.proUntil>Date.now()
+ }
  return user
 }
 async function jobsApi(req,env,path,user,row){

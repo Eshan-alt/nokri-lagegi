@@ -1,7 +1,7 @@
 const vm=require('node:vm'),fs=require('node:fs'),assert=require('node:assert/strict');
 const storage=new Map(),root={innerHTML:''};
-const ctx=vm.createContext({document:{documentElement:{dataset:{tier:'pro'}},querySelectorAll:()=>[],querySelector:s=>s==='#app'?root:null},localStorage:{getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,v)},window:{scrollTo:()=>{}},console,assert,root,setTimeout:()=>0,clearTimeout(){},setInterval:()=>1,clearInterval(){},fetch:()=>new Promise(()=>{}),URLSearchParams});
-for(let f of ['app','plus','bank','account','study','course','tools','labs','jobs','explore'])vm.runInContext(fs.readFileSync('web/'+f+'.js','utf8'),ctx,{filename:f});
+const ctx=vm.createContext({document:{createElement:()=>({}),body:{appendChild(){}},documentElement:{dataset:{tier:'pro'}},querySelectorAll:()=>[],querySelector:s=>s==='#app'?root:null},localStorage:{getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,v)},window:{scrollTo:()=>{}},console,assert,root,setTimeout:()=>0,clearTimeout(){},setInterval:()=>1,clearInterval(){},fetch:()=>new Promise(()=>{}),URLSearchParams});
+for(let [,f] of fs.readFileSync('web/index.html','utf8').matchAll(/script src="([^"]+)"/g))vm.runInContext(fs.readFileSync('web/'+f,'utf8'),ctx,{filename:f});
 vm.runInContext(`
 for(const p of ['Landing','Dashboard','Mistake review','Placement calendar','Profile','Aptitude tests','Mock interviews','Coding lab','My progress','DSA library','Daily roadmap','Account','Reminders','Company prep']){page=p;render();assert.ok(root.innerHTML.length>150,p)}
 for(let [degree,rs] of Object.entries(roles)){for(const role of rs){state.role=role;state.degree=degree;state.minutes='30';assert.equal(tasks().reduce((a,t)=>a+parseInt(t[2]),0),30);startDrill();assert.equal(drill.entries.length,5);assert.equal(new Set(drill.entries.map(x=>x.id)).size,5);assert.ok(drill.entries.every(x=>!x.id.endsWith('--1')));endDrill()}}
@@ -110,4 +110,91 @@ assert.equal(state.jobs.length,count)
 assert(feedPage().includes('Saved search pages'))
 assert.equal(noticeCards(Date.parse('2030-01-01')).length,0)
 console.log('Entrance dates, offer screening, comparison, portfolio and feed checks passed.')
+`,ctx)
+vm.runInContext(`
+state={...defaults,tasks:{},jobs:[],notes:[],flashcards:[],history:[],solved:[],road:{},sessions:[],gd:[],reviewed:[],bookmarks:[]}
+go('Landing')
+assert(root.innerHTML.includes('Government exams'))
+assert(root.innerHTML.includes('Switch jobs'))
+for(let index=0;index<goals.length;index++){
+ selectGoal(index)
+ assert.equal(activeGoal(),index)
+ assert.equal(goalTasks().length,3)
+ assert.equal(new Set(goalTasks().map(x=>x[1])).size,3)
+ planTick(1)
+ assert(studyData().goalDays[today()][index]&2)
+ assert(progressData().study.goalDays[today()][index]&2)
+}
+for(const [name,index] of [['Freshers Jobs',47],['Off-Campus Drives',48],['Paid Internships & PPOs',49],['Previous Year Papers (PYQs)',42]]){
+ assert.equal(jobCatalog[index].name,name)
+}
+for(const [index,[name,source,path]] of examChoices.entries()){
+ assert(govSources[source],name)
+ assert(pathLessons[path],name)
+ examChange(index)
+ assert(examPrep().includes(esc(name)))
+}
+for(let index=0;index<3;index++){
+ studyData().campusStage=index
+ assert(campusHub().includes(campusModes[index].title))
+ for(const entry of campusModes[index].resources)assert(campusResource(entry),entry)
+}
+switchRole('frontend')
+assert.equal(switchData().target,'frontend')
+assert(switchPlanner().includes('Notice period'))
+for(let t=0;t<practiceTopics.length;t++){
+ for(let seed=0;seed<997;seed++){
+  let q=practiceQuestion(t,seed)
+  assert.equal(q[2].length,4)
+  assert.equal(new Set(q[2]).size,4)
+  assert(q[2][q[3]])
+  assert(q[4])
+ }
+}
+go('Practice sets')
+startPractice(-1,20,0.25)
+assert.equal(new Set(practiceSet.rows.map(x=>x.id)).size,20)
+practiceSet.answers=practiceSet.rows.map(x=>x.q[3])
+practiceSet.answers[0]=(practiceSet.answers[0]+1)%4
+practiceSet.answers[1]=null
+finishPractice()
+assert.equal(practiceSet.result.marks,17.75)
+assert.equal(studyData().practice.scores.length,1)
+finishPractice()
+assert.equal(studyData().practice.scores.length,1)
+assert.equal(ownKeys().length,2)
+go('Landing')
+for(let i=0;i<3;i++){warmPick(warmup[i][3]);warmNext()}
+assert.equal(state.history.at(-1).score,3)
+assert.equal(warmIndex,3)
+warmNext()
+assert.equal(warmIndex,0)
+const job={title:'Analyst',source:'Example',location:'India',kind:'Jobs',url:'https://jobs.lever.co/meesho/aa-bb'}
+const row={title:'<b>News</b>',kind:'Exams',source:'NTA',published:Date.now(),url:'https://nta.ac.in/notice.pdf'}
+bulletin={rows:[job,row],sources:[],next:Date.now()+90000,checked:Date.now()}
+openNews()
+assert(!root.innerHTML.includes('<b>News</b>'))
+newsAction(1,'save')
+assert.equal(readingList().length,1)
+newsAction(0,'track')
+newsAction(0,'track')
+assert.equal(state.jobs.length,1)
+watchTerms().push('analyst India')
+newsFilter('Following')
+assert(newsResults().includes('Analyst'))
+assert(!newsResults().includes('notice.pdf'))
+newsFilter('Saved')
+assert(newsResults().includes('&lt;b&gt;News&lt;/b&gt;'))
+assert.equal(newsLink({url:'javascript:void(0)'}),'')
+newsAction(0,'save')
+assert.equal(readingList().length,0)
+state.jobs[0].follow=today()
+assert(calendarData().some(x=>x.label.includes('Follow up')))
+go('Application tracker')
+assert(root.innerHTML.includes('Application pipeline'))
+assert(root.innerHTML.includes('Follow-up date'))
+assert(csvField('=formula').includes("'="))
+clearFollow(0)
+assert(!calendarData().some(x=>x.label.includes('Follow up')))
+console.log('Student and graduate plans, all exam tracks, 3,988 generated item checks, news saves, filters, CSV and follow-ups passed.')
 `,ctx)

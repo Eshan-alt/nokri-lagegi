@@ -1,0 +1,66 @@
+body{--muted:#566761}
+.nl-home{background:#f7f9f5;color:#112e25;min-height:100vh}
+.nl-wrap{width:min(1220px,92%);margin:auto}
+.nl-head,.nl-head nav,.nl-head>div:last-child,.nl-actions,.nl-row,.w-label{display:flex;align-items:center;gap:12px}
+.nl-head,.nl-row,.w-label{justify-content:space-between}
+.nl-head{height:84px}
+.nl-head nav{gap:34px}
+.nl-home a{color:inherit;font-weight:600;text-decoration:none}
+.nl-home a:hover{text-decoration:underline}
+.nl-home .brand{gap:5px;letter-spacing:-1px}
+.nl-home .brandmark{margin-right:5px}
+.nl-hero{position:relative;isolation:isolate;display:grid;grid-template-columns:1fr 1fr;gap:5%;align-items:center;padding:clamp(36px,5vw,72px);border-radius:30px;background:radial-gradient(ellipse at right bottom,#1b644b,transparent 70%),#0c392f;color:white;overflow:hidden}
+.nl-hero:before,.nl-hero:after{content:"";position:absolute;z-index:-1;width:640px;height:640px;border:1px solid #c3f28638;border-radius:50%;bottom:-440px;right:130px;box-shadow:0 0 0 34px #c3f2860a,0 0 0 68px #c3f2860a,0 0 0 102px #c3f2860a}
+.nl-hero:after{top:-540px;right:-160px}
+.nl-kicker{text-transform:uppercase;letter-spacing:2.2px;font-size:.82rem;color:#e1f5cc;font-weight:700}
+.nl-lead h1{font-size:clamp(3rem,5.3vw,4.75rem);line-height:1.045;letter-spacing:-.055em;margin:20px 0}
+.nl-lead h1 span{color:var(--accent)}
+.nl-lead p{color:#e3efe8;font-size:1.13rem;max-width:420px;line-height:1.55}
+.nl-actions{margin-top:28px;flex-wrap:wrap}
+.nl-actions button{padding:14px 19px}
+.nl-alt{color:white;background:transparent;border:1px solid #ffffff65}
+.nl-alt:hover{background:#ffffff18}
+.nl-sheets{position:relative;margin:0 3%}
+.nl-sheets:before,.nl-sheets:after{content:"";position:absolute;inset:2px;transform:rotate(5deg);background:#cded88;border-radius:22px;z-index:-1}
+.nl-sheets:after{transform:rotate(-4deg);background:#8cc6aa;z-index:-2}
+.nl-quiz{background:white;border-radius:20px;color:#132f25;box-shadow:0 18px 42px #082e2040;padding:clamp(23px,2.5vw,38px)}
+.w-label{font-size:.9rem;color:var(--muted);font-weight:600}
+.w-label b{border-radius:6px;background:#e8f4eb;color:var(--green);padding:5px 12px}
+.w-track{display:flex;gap:6px;margin:18px 0 22px}
+.w-track i{height:5px;background:#e1eae5;border-radius:5px;flex:1}
+.w-track .lit{background:#22805e}
+.nl-quiz h2{font-size:clamp(1.18rem,1.7vw,1.5rem);line-height:1.38;letter-spacing:-.02em}
+.w-choices{margin:20px 0;display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.w-choices button{background:white;color:#18352c;border:1px solid #d8e2dd;display:flex;text-align:left;align-items:center;gap:12px;padding:12px;opacity:1}
+.w-choices span{display:grid;place-items:center;flex:none;width:30px;height:30px;background:#eff4f1;color:#456657;border-radius:7px;font-size:.9rem}
+.w-choices button:hover:enabled,.w-choices .right{border-color:#249466;background:#e4f7e6;filter:none}
+.w-choices .wrong{border-color:#b9362d;background:#ffebe8}
+.w-tip,.w-reason p{font-size:.9rem}
+.w-reason button,.w-result p{margin-top:14px}
+.w-result{padding:20px 0}
+.w-result strong{font-size:3rem;color:var(--green)}
+.w-result div{margin-top:24px}
+.nl-tools{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:22px}
+.nl-tools button,#role-list button{background:white;color:#16382e;display:flex;align-items:center;text-align:left;gap:15px;padding:22px;border:1px solid #dce6df;border-radius:16px}
+.nl-tools svg{width:48px;height:48px;flex:none;padding:12px;stroke:#136648;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;fill:none;background:#e3f4dd;border-radius:13px}
+.nl-tools button:nth-child(2) svg{background:#eee9fd;stroke:#6042a1}
+.nl-tools button:nth-child(3) svg{background:#ffeed6;stroke:#975018}
+.nl-tools button:nth-child(4) svg{background:#e3eefb;stroke:#255389}
+.nl-tools small,#role-list span{display:block;font-size:.9rem;color:var(--muted);font-weight:500}
+.nl-section{padding:66px 0 8px;scroll-margin-top:15px}
+.nl-section h2{font-size:clamp(1.75rem,3vw,2.4rem);margin-bottom:10px}
+.nl-row input{border:1px solid #c9d8ce;max-width:100%;width:290px;border-radius:10px;padding:13px 16px;background:white}
+#role-list{display:grid;gap:14px;grid-template-columns:repeat(3,1fr);margin:24px 0}
+#role-list button{display:block;font-size:1.1rem}
+.nl-home .pricing{margin:26px 0 0;max-width:none}
+.nl-home .pricecard{padding:32px}
+.nl-home .pricecard p{margin:12px 0 0}
+.pricecard.pro p,.pricecard.pro a{color:#e2f2e5}
+.nl-faq details{border-bottom:1px solid #d6dfd9;padding:20px 0}
+.nl-faq summary{cursor:pointer;font-weight:bold}
+.nl-faq p{margin-top:14px;max-width:850px}
+.nl-home footer{display:flex;justify-content:space-between;flex-wrap:wrap;align-items:center;gap:14px;padding:40px 0}
+@media(max-width:1050px){.nl-tools button{padding:16px;gap:10px}.nl-tools svg{width:36px;height:36px;padding:8px}.nl-tools{gap:8px}.nl-hero{padding:4.5%}.nl-actions button{padding:12px}.nl-actions{gap:8px}}
+@media(max-width:900px){.nl-tools{grid-template-columns:repeat(2,1fr)}.nl-head nav{gap:15px}.nl-lead h1{font-size:2.9rem}.nl-quiz{padding:20px}.w-choices button{padding:8px;gap:7px}.nl-actions button{font-size:.95rem}.nl-head{height:74px}}
+@media(max-width:760px){.nl-hero{grid-template-columns:1fr;gap:36px;padding:32px 6% 42px;border-radius:22px}.nl-head nav{display:none}.nl-lead h1{font-size:clamp(2.65rem,10.5vw,3.6rem)}.nl-lead p{font-size:1rem}.nl-actions{margin-top:20px}.nl-actions button{flex:1 1 auto}.nl-row{align-items:stretch;flex-direction:column}.nl-row input{width:100%}#role-list{grid-template-columns:1fr 1fr;gap:10px}.nl-section{padding-top:42px}.nl-home .pricing{grid-template-columns:1fr}.nl-sheets{margin:0 1%}.nl-tools button,#role-list button{padding:13px;font-size:.97rem}.nl-home .brand{font-size:1.08rem;gap:3px}.nl-home .brandmark{width:30px;height:30px}.nl-head>div:last-child{gap:5px}.nl-head .small{padding:8px 10px}.nl-tools button{align-items:start;flex-direction:column}.nl-home .pricecard{padding:22px}.nl-quiz{padding:17px}.nl-tools small,#role-list span{font-size:.84rem}}
+@media(max-width:400px){.nl-head .small.ghost:not(:only-child){display:none}.nl-quiz h2{font-size:1.06rem}.w-choices{gap:6px}.w-choices button{font-size:.9rem}.nl-hero{padding:26px 5% 32px}.nl-home .brand{font-size:1rem}.nl-kicker{font-size:.75rem}.nl-lead h1{font-size:2.5rem}}
