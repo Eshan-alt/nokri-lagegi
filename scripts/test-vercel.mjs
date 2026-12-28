@@ -27,3 +27,17 @@ assert.equal(account.progress.notes[0],'saved')
 assert.equal(account.premium,false)
 assert.equal((await call('account',undefined,'GET',{PREMIUM_USER_IDS:db.prepare('SELECT id FROM credentials').get().id})).premium,true)
 console.log('Account, login, revocation, progress and Pro checks passed')
+
+if(process.env.VERCEL_ENV==='production'){
+ const {put,head,get,del}=await import('@vercel/blob')
+ const key='checks/'+crypto.randomUUID()
+ const opts={access:'private',addRandomSuffix:false}
+ await put(key,'first',opts)
+ try{
+  const version=await head(key)
+  await put(key,'second',{...opts,ifMatch:version.etag.replace(/^"|"$/g,'')})
+  const result=await get(key,{access:'private',useCache:false})
+  assert.equal(await new Response(result.stream).text(),'second')
+  console.log('Private storage update verified')
+ }finally{await del(key)}
+}
