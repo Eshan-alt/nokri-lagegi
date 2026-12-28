@@ -2,7 +2,9 @@
   "name": "nokri-lagegi",
   "private": true,
   "type": "module",
-  "engines": {"node": ">=22.13.0"},
+  "engines": {
+    "node": ">=22.13.0"
+  },
   "scripts": {
     "pretest": "node scripts/build.mjs",
     "test:scale": "node scripts/build.mjs && node scripts/scale.mjs",
@@ -10,5 +12,8 @@
     "validate": "node scripts/validate.mjs",
     "dev": "node scripts/dev.mjs",
     "test": "node scripts/validate.mjs && node scripts/test-study.cjs && node scripts/test-tier.mjs && node scripts/test-accounts.mjs && node scripts/test-release.mjs"
+  },
+  "dependencies": {
+    "@vercel/blob": "^2.3.0"
   }
 }

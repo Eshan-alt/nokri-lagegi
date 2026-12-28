@@ -1,1 +1,1 @@
-{"buildCommand":"npm run build && node scripts/vercel.mjs"}
+{"buildCommand":"cp scripts/account-vercel.js web/account.js && npm run build && node scripts/vercel.mjs && node scripts/test-vercel.mjs"}
