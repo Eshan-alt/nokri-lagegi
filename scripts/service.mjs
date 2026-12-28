@@ -82,13 +82,13 @@ export default async function handler(req,res){
    response=await handle(request,db,process.env)
    const dirty=!old||db.prepare('SELECT total_changes() n').get().n!==before
    db.close();db=null
-   if(dirty&&response.status<500)await put(key,fs.readFileSync(file),{access:'private',addRandomSuffix:false,...(old?{ifMatch:old.blob.etag}:{})})
+   if(dirty&&response.status<500)await put(key,fs.readFileSync(file),{access:'private',addRandomSuffix:false,contentType:'application/octet-stream',...(old?{ifMatch:old.blob.etag}:{})})
   }
   res.statusCode=response.status
   response.headers.forEach((v,k)=>{if(k!=='cache-control')res.setHeader(k,v)})
   res.end(Buffer.from(await response.arrayBuffer()))
  }catch(e){
-  console.error(e.name,e.code||'storage',e.stack?.split('\n')[1],e.message?.includes('ifMatch')?'ifMatch':'database')
+  console.error(e.name,e.code||'storage',e.stack?.split('\n')[1],e.constructor.name,e.message.replace(/[a-zA-Z0-9_-]{14,}/g,'*').slice(0,140))
   res.statusCode=503;res.end('{"error":"Please retry. Your changes were not saved."}')
  }finally{db?.close();fs.rmSync(file,{force:true})}
 }
