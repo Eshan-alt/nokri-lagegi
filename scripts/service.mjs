@@ -1,7 +1,7 @@
 import {DatabaseSync} from 'node:sqlite'
 import {randomBytes,scryptSync,timingSafeEqual,createHash} from 'node:crypto'
 import fs from 'node:fs'
-import {get,put} from '@vercel/blob'
+import {get,put,head} from '@vercel/blob'
 import worker from './worker.mjs'
 const hash=s=>createHash('sha256').update(s).digest('hex')
 const key='accounts-v1.sqlite'
@@ -68,11 +68,13 @@ export default async function handler(req,res){
  let db
  try{
   let response
-  if(url.pathname==='/api/public-jobs'||(!req.headers.cookie?.includes(cookie+'=')&&!url.pathname.startsWith('/api/'))){
+  if(['/api/public-jobs','/api/brief'].includes(url.pathname)||(!req.headers.cookie?.includes(cookie+'=')&&!url.pathname.startsWith('/api/'))){
    response=await worker.fetch(new Request(url),{})
   }else{
+   const version=await head(key).catch(e=>{if(e.constructor.name!=='BlobNotFoundError')throw e})
    const old=await get(key,{access:'private',useCache:false})
    if(old){
+    if(!version||version.etag!==(await head(key)).etag)throw Error('Concurrent update')
     if(old.statusCode!==200||!old.blob.etag)throw Error('Missing version')
     fs.writeFileSync(file,Buffer.from(await new Response(old.stream).arrayBuffer()),{mode:0o600})
    }
@@ -82,7 +84,7 @@ export default async function handler(req,res){
    response=await handle(request,db,process.env)
    const dirty=!old||db.prepare('SELECT total_changes() n').get().n!==before
    db.close();db=null
-   if(dirty&&response.status<500)await put(key,fs.readFileSync(file),{access:'private',addRandomSuffix:false,contentType:'application/octet-stream',...(old?{ifMatch:old.blob.etag}:{})})
+   if(dirty&&response.status<500)await put(key,fs.readFileSync(file),{access:'private',addRandomSuffix:false,contentType:'application/octet-stream',...(old?{ifMatch:version.etag.replace(/^"|"$/g,'')}:{})})
   }
   res.statusCode=response.status
   response.headers.forEach((v,k)=>{if(k!=='cache-control')res.setHeader(k,v)})
